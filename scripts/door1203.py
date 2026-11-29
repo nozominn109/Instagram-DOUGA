@@ -40,7 +40,7 @@ TITLE_SEC = 1.6
 # ★ここを変える（3）声（ファイル名, 速さ）。希さんが実際に作った言葉
 VOICE = {"s1": ("1_sora", 1.15),    # ほっといてよ
          "a2": ("2_aina", 1.15),   # 今、追いかけていい？（スマホ画面にも同じ文）
-         "ai": ("3_ai", 1.35),     # 今は追わずに、話し出すのを待つのがいいという研究があります
+         "ai": ("3_ai", 1.55),     # 今は追わずに、話し出すのを待つのがいいという研究があります
          "s4": ("4_sora", 1.0),    # …今日さ
          "a5": ("5_aina", 1.0),    # うん、聞くよ
          "s6": ("6_sora", 0.92),   # 発表で笑われて…悔しかった（ゆっくり）
@@ -60,14 +60,15 @@ SCENES = [
     ("phone", "4_phone", 0.3, [("a2", "aina", "", 0.15), ("ai", "ai", "", 0.3)], 0.0),
     ("matsu", "5_matsu", 0.3, [], 0.9),
     ("kyousa", "6_kyousa", 0.0, [("s4", "sora", "…今日さ", 0.35)], 0.0),
-    ("kikuyo", "7_kikuyo", 0.0, [("a5", "aina", "うん、聞くよ", 0.2)], 0.0),
+    ("kikuyo", "7_kikuyo", 0.0, [("a5", "aina", "うん、聞くよ", 0.05)], 0.0),
     ("honne", "8_honne", 0.0, [("s6", "sora", "発表で笑われて…\n悔しかった", 0.5)], 0.0),
-    ("nod", "9_kuyashii", 0.0, [("a7", "aina", "悔しかったね", 0.5)], 0.0),
+    ("nod", "9_kuyashii", 0.0, [("a7", "aina", "悔しかったね", 0.15)], 0.0),
     ("datsu", "8_honne", 3.5, [], 0.9),
     ("end", "8_honne", 4.4, [], 1.5),
 ]
 PHONE_FACE = 0.0
-AI_HOLD = 1.0
+AI_HOLD = 0.2
+TAIL = {"genkan": 0.1, "phone": 0.05, "kyousa": 0.05, "kikuyo": 0.05, "honne": 0.05}  # セリフのあとの余白（11/29 希さん：テンポを上げる）
 NOD_TAIL = 0.5
 SUB_Y = 1330
 CROP = {}
@@ -205,7 +206,8 @@ def decorate(f, sc, lt, vo, gt):
                                                      fill=(60, 50, 60, 190))
                 paste(f, box, 0, 0, k)  # 白いスマホ画面の上でも読めるよう、答えの字幕の下に暗い帯
                 paste(f, im, 0, 1250 - im.height / 2, k)
-            note(f, t, pa + 1.5, "全文はキャプションに。保存してね", y=1500)  # 保存バナーは、AIの場面で小さく
+            ai_end = next(st for v, sp, sub, st in sc["lines"] if v == "ai") + len(vo["ai"]) / SR
+            note(f, t, ai_end - 0.8, "全文はキャプションに。保存してね", y=1500)  # 保存バナーは、AIくんの声の終わりぎわに（出たあと約1秒で次へ）  # 保存バナーは、AIの場面で小さく
     if name == "end":  # 余韻のあと、フェードで（セリフにかぶせない）
         k = min(1.0, max(0.0, (lt - 0.2) / 0.7))
         if k > 0:
@@ -248,7 +250,7 @@ def main():
         if name == "nod":
             dur = lt + NOD_TAIL  # 最後のセリフのあとの余韻
         else:
-            dur = max(dur, lt + 0.2)
+            dur = max(dur, lt + TAIL.get(name, 0.2))
         scenes.append(dict(name=name, clip=clip, cst=cst, lines=timed, dur=dur, t0=t))
         t += dur
     total = t
