@@ -1,12 +1,15 @@
-"""カルーセル「冬休みの宿題どこまでOK？」8枚（4:5・1080×1350）を仕上げる。
+"""カルーセル「冬休みの宿題どこまでOK？」8枚（4:5・1080×1350）を仕上げる。【漫画の吹き出し版】
 
 絵は Kling Image 4.0 で作り（文字なし）、3:4 から 4:5 に切ったもの（output/fuyu_carousel/keyframes/）。
-吹き出し・タイトル・タブレットのチャット・ルールのカードを、ここで乗せる。
-台本はコンサルの方の原文のまま（言いかえ・削りなし）。吹き出しは2行まで。長いセリフは吹き出しを分ける。
+12/9 希さん（計画側から）：吹き出しを漫画の形に。白い楕円＋細い黒線、しっぽを話す人の口元へ、名札なし、
+心の声はもくもくの雲＋小さな丸3つ、文字は黒で大きく太め、1つの吹き出しは2行まで（長いセリフは同じ人の吹き出しを2つに分ける）。
+吹き出しは人物の顔や手にかからない上のほうへ。必要なら絵を下にずらす（上は空・壁をのばしてうめる）。
+台本はコンサルの方の原文のまま（言いかえ・削りなし）。前の版は scripts/fuyu_carousel_v1.py。
 """
+import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from render import FONT_B, FONT_XB, INK, font
 from short_ai_ok import small_logo
@@ -15,61 +18,87 @@ ROOT = Path(__file__).resolve().parents[1]
 KF = ROOT / "output" / "fuyu_carousel" / "keyframes"
 OUT = ROOT / "output" / "fuyu_carousel" / "slides"
 W, H = 1080, 1350
-
-COL = {"娘": (236, 110, 140), "ママ": (150, 120, 200), "パパ": (90, 130, 175), "心": (150, 120, 200)}
-TAG = {"娘": "娘", "ママ": "ママ", "パパ": "パパ", "心": "ママの心の声"}
 BLUE, PINK = (90, 110, 170), (236, 92, 108)
+LINE = (40, 36, 36)
+FS = 40  # 吹き出しの文字の大きさ
 
 
-def bubble(base, who, lines, x, y, tail=None, size=40, align="left"):
-    """吹き出し。x は左はし（align="right" なら右はし）、y は上はし。tail=(tx,ty) はしっぽの先。"""
-    fnt = font(size, FONT_B)
-    lh = int(size * 1.38)
-    tw = max(int(fnt.getlength(s)) for s in lines)
-    bw, bh = tw + 56, lh * len(lines) + 40
-    if align == "right":
-        x = x - bw
-    col = COL[who]
-    d = ImageDraw.Draw(base)
-    if tail:  # しっぽは短く（最大70px）。顔にかからないように、向きだけ人物に向ける
-        cx = min(max(tail[0], x + 50), x + bw - 50)
-        cy = y + bh if tail[1] > y + bh else y
-        dx, dy = tail[0] - cx, tail[1] - cy
-        n = max(1.0, (dx * dx + dy * dy) ** 0.5)
-        k = min(1.0, 70 / n)
-        tail = (cx + dx * k, cy + dy * k)
-    if tail:
-        cx = min(max(tail[0], x + 50), x + bw - 50)
-        cy = y + bh if tail[1] > y + bh else y
-        d.polygon([(cx - 22, cy), (cx + 22, cy), tail], fill=(255, 255, 255, 245), outline=col)
-        d.line([(cx - 22, cy), tail, (cx + 22, cy)], fill=col, width=5)
-    box = (x, y, x + bw, y + bh)
-    if who == "心":  # 心の声は点線のふち
-        d.rounded_rectangle(box, 40, fill=(255, 255, 255, 240))
-        for i in range(0, bw, 26):
-            d.line([(x + i, y), (x + min(i + 14, bw), y)], fill=col, width=5)
-            d.line([(x + i, y + bh), (x + min(i + 14, bw), y + bh)], fill=col, width=5)
-        for i in range(0, bh, 26):
-            d.line([(x, y + i), (x, y + min(i + 14, bh))], fill=col, width=5)
-            d.line([(x + bw, y + i), (x + bw, y + min(i + 14, bh))], fill=col, width=5)
-    else:
-        d.rounded_rectangle(box, 34, fill=(255, 255, 255, 245), outline=col, width=5)
-    if tail:  # しっぽの根もとのふちを消す
-        cx = min(max(tail[0], x + 50), x + bw - 50)
-        cy = y + bh if tail[1] > y + bh else y
-        d.line([(cx - 17, cy), (cx + 17, cy)], fill=(255, 255, 255, 245), width=7)
-    tf = font(24, FONT_XB)
-    tag = TAG[who]
-    tgw = int(tf.getlength(tag)) + 28
-    d.rounded_rectangle((x + 18, y - 18, x + 18 + tgw, y + 16), 17, fill=col)
-    d.text((x + 18 + tgw / 2, y - 1), tag, font=tf, fill=(255, 255, 255), anchor="mm")
+def load(name, dy=0):
+    """絵を dy だけ下にずらす。上のすき間は、絵のいちばん上の帯をのばしてぼかしてうめる。"""
+    im = Image.open(KF / f"{name}.png").convert("RGBA").resize((W, H))
+    if dy <= 0:
+        return im
+    out = Image.new("RGBA", (W, H))
+    top = im.crop((0, 0, W, 60)).resize((W, dy + 40), Image.BICUBIC).filter(ImageFilter.GaussianBlur(12))
+    out.paste(top, (0, 0))
+    out.paste(im.crop((0, 0, W, H - dy)), (0, dy))
+    return out
+
+
+def text_size(lines, size):
+    f = font(size, FONT_XB)
+    return f, max(int(f.getlength(s)) for s in lines), int(size * 1.3)
+
+
+def tail_points(cx, cy, rx, ry, tx, ty, width=26, max_len=140, gap=60):
+    """楕円のふちから口元へ向かうしっぽ（細い三角）。口元の gap 手前で止める。"""
+    ang = math.atan2(ty - cy, tx - cx)
+    ex, ey = cx + rx * 0.92 * math.cos(ang), cy + ry * 0.92 * math.sin(ang)
+    dist = math.hypot(tx - ex, ty - ey)
+    ln = max(30, min(max_len, dist - gap))
+    px, py = ex + ln * math.cos(ang), ey + ln * math.sin(ang)
+    nx, ny = -math.sin(ang), math.cos(ang)
+    return [(ex + nx * width / 2, ey + ny * width / 2), (px, py), (ex - nx * width / 2, ey - ny * width / 2)]
+
+
+def speech(im, lines, cx, cy, mouth=None, size=FS, fill=(255, 255, 255, 250), max_len=140):
+    """白い楕円の吹き出し（細い黒線）。cx, cy は中心。mouth=(x,y) に向けてしっぽ。"""
+    f, tw, lh = text_size(lines, size)
+    rx = tw / 2 / 0.78 + 26
+    ry = lh * len(lines) / 2 / 0.70 + 18
+    d = ImageDraw.Draw(im)
+    if mouth:
+        pts = tail_points(cx, cy, rx, ry, *mouth, max_len=max_len)
+        d.polygon(pts, fill=fill, outline=LINE, width=4)
+    d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=fill, outline=LINE, width=4)
+    if mouth:  # しっぽの根もとの線を消す
+        d.polygon([pts[0], pts[1], pts[2]], fill=fill)
+        d.line([pts[0], pts[1]], fill=LINE, width=4)
+        d.line([pts[2], pts[1]], fill=LINE, width=4)
+    y0 = cy - lh * len(lines) / 2
     for i, s in enumerate(lines):
-        d.text((x + 28, y + 22 + i * lh), s, font=fnt, fill=INK)
-    return bw, bh
+        d.text((cx, y0 + lh * i + lh / 2), s, font=f, fill=INK, anchor="mm")
+    return rx, ry
 
 
-def load(name):
-    return Image.open(KF / f"{name}.png").convert("RGBA").resize((W, H))
+def thought(im, lines, cx, cy, head, size=FS - 4):
+    """心の声：もくもくの雲＋小さな丸3つ。"""
+    f, tw, lh = text_size(lines, size)
+    rx = tw / 2 + 50
+    ry = lh * len(lines) / 2 + 40
+    d = ImageDraw.Draw(im)
+    bumps = []
+    n = 16
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        bx, by = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        r = 34 if i % 2 else 40
+        bumps.append((bx, by, r))
+    for bx, by, r in bumps:
+        d.ellipse((bx - r - 4, by - r - 4, bx + r + 4, by + r + 4), fill=LINE)
+    d.ellipse((cx - rx - 4, cy - ry - 4, cx + rx + 4, cy + ry + 4), fill=LINE)
+    for bx, by, r in bumps:
+        d.ellipse((bx - r, by - r, bx + r, by + r), fill=(255, 255, 255, 250))
+    d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(255, 255, 255, 250))
+    # 頭へ向かう小さな丸3つ
+    ang = math.atan2(head[1] - cy, head[0] - cx)
+    sx, sy = cx + (rx + 30) * math.cos(ang), cy + (ry + 30) * math.sin(ang)
+    for k, r in enumerate((20, 14, 9)):
+        px, py = sx + (28 + k * 40) * math.cos(ang), sy + (28 + k * 40) * math.sin(ang)
+        d.ellipse((px - r, py - r, px + r, py + r), fill=(255, 255, 255, 250), outline=LINE, width=4)
+    y0 = cy - lh * len(lines) / 2
+    for i, s in enumerate(lines):
+        d.text((cx, y0 + lh * i + lh / 2), s, font=f, fill=INK, anchor="mm")
 
 
 def slide1():
@@ -78,107 +107,96 @@ def slide1():
     d.rounded_rectangle((50, 1010, W - 50, 1310), 44, fill=(255, 252, 246, 238), outline=(240, 170, 150), width=6)
     y = 1035
     for txt, size, col in [("子どものAIルール", 50, BLUE), ("冬休みの宿題", 92, PINK), ("どこまでOK？", 70, BLUE)]:
-        f = font(size, FONT_XB)
-        d.text((W / 2, y + size / 2), txt, font=f, fill=col, anchor="mm", stroke_width=4, stroke_fill=(255, 255, 255))
+        d.text((W / 2, y + size / 2), txt, font=font(size, FONT_XB), fill=col, anchor="mm",
+               stroke_width=4, stroke_fill=(255, 255, 255))
         y += size + 22
     im.alpha_composite(small_logo(), (30, 30))
     return im
 
 
 def slide2():
-    im = load("2_living")
-    bubble(im, "娘", ["お正月のこと調べる宿題、", "AIでやっていい？"], 40, 60, tail=(300, 450))
-    bubble(im, "ママ", ["えっ？宿題にAI？"], W - 40, 470, tail=(720, 430), align="right")
-    bubble(im, "娘", ["ゆいちゃんも使ってるって", "言ってたよ！"], 40, 960, tail=(300, 850))
-    bubble(im, "心", ["便利なのはわかるけど、", "自分で考えなくならないかな…？"], W - 40, 1160, align="right")
+    dy = 200
+    im = load("2_living", dy)
+    rina, aina = (360, 570 + dy), (650, 350 + dy)
+    speech(im, ["お正月のこと調べる宿題、", "AIでやっていい？"], 320, 100, rina, max_len=170)
+    speech(im, ["えっ？", "宿題にAI？"], 900, 120, aina, max_len=170)
+    speech(im, ["ゆいちゃんも使ってるって", "言ってたよ！"], 300, 320, rina, max_len=170)
+    thought(im, ["便利なのはわかるけど、", "自分で考えなくならないかな…？"], 690, 1225, (720, 980), size=32)
     return im
 
 
 def slide3():
-    im = load("3_papa")
-    bubble(im, "パパ", ["宿題にAIはダメって", "言っとけば？"], 40, 60, tail=(330, 470))
-    bubble(im, "ママ", ["でも、これからAIを", "使う時代だよ？"], W - 40, 960, tail=(850, 900), align="right")
-    bubble(im, "ママ", ["禁止するだけじゃ、正しい使い方も", "覚えられないんじゃない？"], W - 40, 1165, align="right")
+    dy = 380
+    im = load("3_papa", dy)
+    papa, aina = (290, 570 + dy), (750, 330 + dy)
+    speech(im, ["宿題にAIはダメって", "言っとけば？"], 250, 110, papa, max_len=150)
+    speech(im, ["でも、これからAIを", "使う時代だよ？"], 800, 110, aina, max_len=100)
+    speech(im, ["禁止するだけじゃ、正しい使い方も", "覚えられないんじゃない？"], 650, 330, aina, size=36, max_len=120)
     return im
 
 
 def slide4():
-    im = load("4_shagamu")
-    bubble(im, "ママ", ["ねえ、AIで宿題の何をしたいの？"], W - 40, 50, tail=(760, 440), align="right")
-    bubble(im, "娘", ["わからないことを", "教えてほしいだけだよ！"], 40, 210, tail=(300, 460))
-    bubble(im, "ママ", ["そっか！じゃあ、答えを教えて", "もらうんじゃなくて、"], W - 40, 930, tail=(800, 760), align="right")
-    bubble(im, "ママ", ["ヒントをもらうのはどう？"], W - 40, 1100, align="right")
-    bubble(im, "娘", ["それなら自分でも", "考えられそう！"], 40, 1170, tail=(280, 1080))
+    dy = 260
+    im = load("4_shagamu", dy)
+    rina, aina = (330, 570 + dy), (590, 570 + dy)
+    speech(im, ["ねえ、AIで宿題の", "何をしたいの？"], 800, 85, aina, max_len=90)
+    speech(im, ["わからないことを", "教えてほしいだけだよ！"], 280, 200, rina, max_len=90)
+    speech(im, ["そっか！じゃあ、答えを", "教えてもらうんじゃなくて、"], 770, 320, aina, size=36, max_len=90)
+    speech(im, ["ヒントをもらうのはどう？"], 780, 495, aina, size=36, max_len=60)
+    speech(im, ["それなら自分でも", "考えられそう！"], 250, 590, rina, size=36, max_len=60)
     return im
 
 
 def slide5():
     im = load("5_tablet")
-    bubble(im, "ママ", ["AIにこうお願いしてみよう！"], 40, 50, tail=(380, 330))
+    aina, rina, tab = (460, 500), (660, 550), (550, 1130)
+    speech(im, ["AIにこう", "お願いしてみよう！"], 250, 140, aina, max_len=200)
     d = ImageDraw.Draw(im)
-    px0, py0, px1, py1 = 30, 690, W - 30, 1330
-    d.rounded_rectangle((px0 + 6, py0 + 8, px1 + 6, py1 + 8), 40, fill=(90, 70, 60, 70))
-    d.rounded_rectangle((px0, py0, px1, py1), 40, fill=(250, 250, 252, 250), outline=(200, 200, 210), width=4)
-    # AIへのお願い
-    hf = font(26, FONT_XB)
-    d.rounded_rectangle((px0 + 30, py0 + 26, px0 + 210, py0 + 66), 20, fill=(120, 120, 140))
-    d.text((px0 + 120, py0 + 46), "AIへのお願い", font=hf, fill=(255, 255, 255), anchor="mm")
-    req = ["小学生の娘がお正月について調べています。", "答えは直接教えず、自分で考えられるように",
-           "ヒントや質問を1つずつ出してください。", "小学生の女の子に話しかけるように、やさしい言葉でお願いします。"]
-    rf = font(29, FONT_B)
-    ry = py0 + 84
-    d.rounded_rectangle((px0 + 30, ry - 10, px1 - 30, ry + 4 * 42 + 6), 22, fill=(236, 236, 242))
-    for i, s in enumerate(req):
-        d.text((px0 + 46, ry + i * 42), s, font=rf, fill=INK)
-    # AI（左・青）
-    af = font(36, FONT_B)
-    ay = ry + 4 * 42 + 34
-    ai = ["お正月って聞くと、", "どんなことを思い浮かべるかな？"]
-    aw = max(int(af.getlength(s)) for s in ai) + 52
-    d.ellipse((px0 + 30, ay, px0 + 90, ay + 60), fill=(80, 140, 220))
-    d.text((px0 + 60, ay + 30), "AI", font=font(26, FONT_XB), fill=(255, 255, 255), anchor="mm")
-    d.rounded_rectangle((px0 + 104, ay, px0 + 104 + aw, ay + 2 * 50 + 30), 28, fill=(214, 232, 252))
-    for i, s in enumerate(ai):
-        d.text((px0 + 130, ay + 16 + i * 50), s, font=af, fill=INK)
-    # 娘（右・ピンク）
-    gy = ay + 2 * 50 + 50
-    gl = ["あっ！おせち料理！", "なんで食べるんだろう？"]
-    gw = max(int(af.getlength(s)) for s in gl) + 52
-    d.rounded_rectangle((px1 - 30 - gw, gy, px1 - 30, gy + 2 * 50 + 30), 28, fill=(253, 220, 230))
-    for i, s in enumerate(gl):
-        d.text((px1 - 30 - gw + 26, gy + 16 + i * 50), s, font=af, fill=INK)
+    # お願いのカード（短く2行）
+    cx0, cy0, cx1, cy1 = 600, 40, 1050, 200
+    d.rounded_rectangle((cx0 + 5, cy0 + 6, cx1 + 5, cy1 + 6), 22, fill=(90, 70, 60, 60))
+    d.rounded_rectangle((cx0, cy0, cx1, cy1), 22, fill=(255, 255, 255, 248), outline=LINE, width=3)
+    d.text((cx0 + 22, cy0 + 18), "AIへのお願い", font=font(24, FONT_XB), fill=(110, 110, 130))
+    for i, s in enumerate(["答えは教えないで、", "ヒントを1つずつ出して"]):
+        d.text((cx0 + 22, cy0 + 56 + i * 46), s, font=font(36, FONT_XB), fill=INK)
+    speech(im, ["お正月って聞くと、どんなことを", "思い浮かべるかな？"], 540, 1005, tab, fill=(214, 236, 252, 250), size=36)
+    speech(im, ["あっ！おせち料理！", "なんで食べるんだろう？"], 800, 330, rina)
     return im
 
 
 def slide6():
-    im = load("6_kazoku")
-    bubble(im, "ママ", ["これならAIを使っても、", "自分で考えられそうだね！"], W - 40, 40, tail=(860, 400), align="right")
-    bubble(im, "パパ", ["じゃあ、安心して使えるルールを", "みんなで決めようか！"], 40, 215, tail=(260, 400))
-    bubble(im, "娘", ["答えをそのまま書かない！"], 40, 1010, tail=(520, 720))
-    bubble(im, "ママ", ["いいね！ほかには？"], W - 40, 1190, align="right")
+    dy = 300
+    im = load("6_kazoku", dy)
+    papa, rina, aina = (280, 540 + dy), (500, 580 + dy), (800, 560 + dy)
+    speech(im, ["これならAIを使っても、", "自分で考えられそうだね！"], 780, 95, aina, size=38, max_len=120)
+    speech(im, ["じゃあ、安心して使えるルールを", "みんなで決めようか！"], 330, 240, papa, size=36, max_len=200)
+    speech(im, ["答えをそのまま書かない！"], 650, 420, rina, size=36, max_len=120)
+    speech(im, ["いいね！ほかには？"], 840, 565, aina, size=36, max_len=40)
     return im
 
 
 def slide7():
-    im = load("7_card")
+    dy = 200
+    im = load("7_card", dy)
+    papa, rina = (340, 520 + dy), (740, 580 + dy)
     d = ImageDraw.Draw(im)
-    x0, y0, x1, y1 = 60, 40, W - 60, 380
+    x0, y0, x1, y1 = 60, 30, W - 60, 360
     d.rounded_rectangle((x0 + 6, y0 + 8, x1 + 6, y1 + 8), 30, fill=(120, 80, 80, 60))
     d.rounded_rectangle((x0, y0, x1, y1), 30, fill=(255, 238, 243, 248), outline=(236, 140, 160), width=6)
     d.text((W / 2, y0 + 56), "わが家のAIルール", font=font(54, FONT_XB), fill=PINK, anchor="mm")
-    rf = font(40, FONT_B)
     for i, s in enumerate(["① 使う場所と時間を決める", "② 答えは丸写しせず、ヒントをもらう", "③ 困ったときはパパ・ママに相談する"]):
-        d.text((x0 + 50, y0 + 112 + i * 72), s, font=rf, fill=INK)
-    bubble(im, "娘", ["これなら守れそう！"], W - 40, 1010, tail=(780, 700), align="right")
-    bubble(im, "パパ", ["みんなで決めた約束だからね！"], 40, 1190, tail=(380, 1060))
+        d.text((x0 + 50, y0 + 112 + i * 72), s, font=font(40, FONT_B), fill=INK)
+    speech(im, ["これなら", "守れそう！"], 870, 480, rina, max_len=80)
+    speech(im, ["みんなで決めた", "約束だからね！"], 220, 480, papa, max_len=60)
     return im
 
 
 def slide8():
-    im = load("8_egao")
-    bubble(im, "ママ", ["AIを使わせないことより、", "AIとの付き合い方を教えることが大切なんだね！"], W - 40, 30,
-           tail=(880, 300), align="right", size=36)
-    bubble(im, "パパ", ["親も一緒に学んでいかないとな！"], 40, 900, tail=(330, 700), size=36)
+    dy = 120
+    im = load("8_egao", dy)
+    papa, aina = (310, 380 + dy), (690, 370 + dy)
+    speech(im, ["AIを使わせないことより、AIとの", "付き合い方を教えることが大切なんだね！"], 540, 105, aina, size=34, max_len=110)
+    speech(im, ["親も一緒に", "学んでいかないとな！"], 310, 300, papa, size=38, max_len=60)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((40, 1110, W - 40, 1325), 40, fill=(255, 252, 246, 240), outline=(240, 170, 150), width=6)
     d.text((W / 2, 1180), "禁止するより、一緒に考える。", font=font(64, FONT_XB), fill=PINK, anchor="mm",
