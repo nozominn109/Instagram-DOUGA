@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>希の1日1文</title>
+<meta name="claude:search" content="1日1文だけ練習する、やさしい英会話アプリ。今日の英文を聞いてまねして、声に出したら桜のスタンプを押します。スタンプが3つたまると甘いもののごほうび。日常・旅行・仕事と活動のカテゴリ、カレンダーのスタンプ帳、復習リスト、言いたい日本語から英文の候補を作るメモ欄つき。紫を基調にした、文字の大きな画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#f4eef7;--card:#ffffff;--band:#3f2a56;--ink:#2b2033;--mut:#6b5a79;--line:#e6dcee;--soft:#f2eaf7;
+--plum:#5a3c7a;--acc:#d14f78;--accDeep:#a33a5b;--accInk:#ffffff;--shadow:rgba(63,42,86,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#17111c;--card:#241b2c;--band:#2c1e3c;--ink:#f3ecf7;--mut:#bba9c9;--line:#3a2e45;--soft:#30253a;
+--plum:#d4bdea;--acc:#ef7fa2;--accDeep:#b44f72;--accInk:#2a0d19;--shadow:rgba(0,0,0,.4)}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#17111c;--card:#241b2c;--band:#2c1e3c;--ink:#f3ecf7;--mut:#bba9c9;--line:#3a2e45;--soft:#30253a;
+--plum:#d4bdea;--acc:#ef7fa2;--accDeep:#b44f72;--accInk:#2a0d19;--shadow:rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+[lang=en]{font-family:"Lexend",system-ui,sans-serif}
+
+.band{background:var(--band);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:70px;position:relative;overflow:hidden}
+.deco{position:absolute;right:-46px;top:-30px;width:230px;height:230px;opacity:.22;pointer-events:none}
+.band .wrap{position:relative}
+.top{display:flex;align-items:center;gap:10px}
+.app{margin:0;font-weight:700;font-size:16px;opacity:.9;flex:1}
+.count{font-weight:700;font-size:18px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px 14px;white-space:nowrap}
+.date{margin:16px 0 0;font-size:17px;opacity:.88}
+h1{margin:0;font-size:clamp(32px,8.4vw,46px);line-height:1.15;font-weight:700}
+.sub{margin:6px 0 0;font-size:17px;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{min-height:46px;padding:6px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:17px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#3f2a56;border-color:#fff;font-weight:700}
+.chips.light .chip{border-color:var(--line);color:var(--ink);background:var(--card)}
+.chips.light .chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--card)}
+
+main{margin-top:-48px;position:relative}
+.card{background:var(--card);border-radius:26px;padding:22px 20px 24px;box-shadow:0 12px 34px var(--shadow);margin-bottom:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{background:var(--soft);color:var(--plum);border-radius:999px;padding:2px 14px;font-size:15px;font-weight:700}
+.tag.b{background:var(--acc);color:var(--accInk)}
+.done{color:var(--acc);font-weight:700;font-size:16px}
+.en{font-weight:600;font-size:clamp(28px,7.6vw,38px);line-height:1.28;margin:12px 0 18px}
+.play{display:flex;flex-wrap:wrap;gap:10px}
+.play .btn{flex:1 1 140px}
+.btn{border:0;border-radius:18px;min-height:56px;padding:10px 18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn.sec{background:var(--soft);color:var(--plum);font-size:19px}
+.btn.sec.on{background:var(--plum);color:var(--card)}
+.btn.big{display:block;width:100%;min-height:70px;margin-top:24px;font-size:23px;background:var(--acc);color:var(--accInk);box-shadow:0 6px 0 var(--accDeep);transition:transform .08s,box-shadow .08s}
+.btn.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accDeep)}
+.btn.wide{display:block;width:100%;margin-top:14px}
+.btn:disabled,.nav:disabled{opacity:.4;cursor:default}
+.lnk{display:block;margin:10px auto 0;min-height:48px;padding:8px 12px;background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:17px}
+.part{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.part h3{margin:0 0 4px;font-size:15px;color:var(--mut);font-weight:700}
+.part p{margin:0 0 6px}
+.say{font-size:22px;line-height:1.55}
+.say b{color:var(--acc);font-weight:700}
+.say i{font-style:normal;color:var(--plum);font-weight:700}
+.legend{font-size:14px;color:var(--mut)}
+.ja{font-size:21px;font-weight:700}
+.msg{margin:22px 0 0;padding:14px 16px;background:var(--soft);border-radius:18px;font-size:18px}
+
+h2{font-size:24px;line-height:1.3;margin:4px 0 12px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.fig b{display:block;font-family:"Lexend",system-ui,sans-serif;font-size:clamp(34px,9vw,46px);line-height:1.1;color:var(--acc)}
+.fig span{font-size:15px;color:var(--mut);font-weight:700}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px}
+.slot{width:46px;height:46px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:26px}
+.slot.on{border:2px solid var(--acc);background:var(--soft)}
+.next .arrow{color:var(--mut);font-size:20px}
+.next .cake{font-size:34px}
+.nextt{text-align:center;margin:8px 0 0;font-weight:700}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h2{margin:0;font-size:22px}
+.nav{width:48px;height:48px;border-radius:50%;border:0;background:var(--soft);color:var(--plum);font-size:22px;font-weight:700;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;font-size:14px;color:var(--mut);font-weight:700}
+.day{aspect-ratio:1;border-radius:14px;border:0;background:var(--soft);position:relative;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink)}
+.day.empty{background:none;cursor:default}
+.day .n{position:absolute;top:2px;left:6px;font-size:13px;color:var(--mut)}
+.day .s{font-size:clamp(18px,5.2vw,28px);line-height:1;margin-top:12px}
+.day .p{position:absolute;right:5px;top:2px;font-size:12px;font-weight:700;color:var(--acc)}
+.day.today{box-shadow:inset 0 0 0 3px var(--acc)}
+.day.sel{background:var(--line)}
+.legend2{margin:12px 0 0;font-size:15px;color:var(--mut)}
+.dayinfo{margin-top:14px}
+.dayinfo:empty{display:none}
+.where{font-size:14px;color:var(--mut);margin:6px 4px 0}
+
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.row{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px var(--shadow)}
+.rp{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0;cursor:pointer;min-height:48px}
+.rp .e{display:block;font-family:"Lexend",system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.35}
+.rp .j{display:block;font-size:17px;color:var(--mut);margin-top:2px}
+.rp.on .e{color:var(--acc)}
+.rmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:15px;color:var(--mut)}
+.rmeta .sp{flex:1}
+.mini{min-height:44px;padding:4px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--plum);font-weight:700;font-size:16px;cursor:pointer}
+.mini.warn{color:var(--acc)}
+.det{margin-top:6px}
+.det .part:first-child{margin-top:8px}
+.rest{opacity:.75}
+
+label{display:block;font-weight:700;font-size:16px;margin:14px 0 6px;color:var(--mut)}
+textarea,input[type=text],select{width:100%;font-size:19px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+select{min-height:56px}
+.note{font-size:16px;color:var(--mut);margin:10px 0 0}
+details{margin-top:18px}
+summary{cursor:pointer;color:var(--plum);font-weight:700;min-height:44px;padding:8px 0}
+.cand{border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:14px}
+.cand .en{font-size:clamp(22px,6vw,28px);margin:8px 0 10px}
+
+.ov{position:fixed;inset:0;background:rgba(28,14,38,.6);display:grid;place-items:center;padding:20px;z-index:30}
+.pop{background:var(--card);border-radius:28px;padding:28px 22px 18px;width:100%;max-width:420px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pop .e{font-size:76px;line-height:1;margin:0;animation:pop .5s ease-out}
+.pop h2{margin:14px 0 6px;font-size:26px}
+.pop p{margin:0}
+.cakebox{margin-top:16px;padding:16px;border-radius:20px;background:var(--soft)}
+.cakebox .e{font-size:56px}
+.cakebox b{display:block;font-size:22px;color:var(--acc);margin-top:6px}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:70px;color:var(--mut);text-decoration:none;font-size:15px;font-weight:700}
+.tabs svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--acc)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:16px;z-index:40;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="deco" viewBox="0 0 120 120" aria-hidden="true"><g fill="#ffc4d6"><ellipse cx="60" cy="30" rx="17" ry="27"/><ellipse cx="60" cy="30" rx="17" ry="27" transform="rotate(72 60 60)"/><ellipse cx="60" cy="30" rx="17" ry="27" transform="rotate(144 60 60)"/><ellipse cx="60" cy="30" rx="17" ry="27" transform="rotate(216 60 60)"/><ellipse cx="60" cy="30" rx="17" ry="27" transform="rotate(288 60 60)"/></g><circle cx="60" cy="60" r="9" fill="#fff2c6"/></svg>
+  <div class="wrap">
+    <div class="top"><p class="app">希の1日1文</p><span class="count" id="count">🌸 0</span><claude-share></claude-share></div>
+    <p class="date" id="date"></p>
+    <h1 id="lead">今日の1文</h1>
+    <p class="sub" id="sub"></p>
+    <div class="chips" id="cats" role="group" aria-label="カテゴリ"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-today">
+    <article class="card" id="card"><p>今日の1文を準備しています…</p></article>
+  </section>
+
+  <section id="v-stamps" hidden>
+    <article class="card">
+      <div class="figs">
+        <div class="fig"><b id="st-f">0</b><span>🌸の日</span></div>
+        <div class="fig"><b id="st-c">0</b><span>🍰ごほうび</span></div>
+        <div class="fig"><b id="st-b">0</b><span>おまけ</span></div>
+      </div>
+      <div class="next" id="st-next"></div>
+      <p class="nextt" id="st-nt"></p>
+    </article>
+    <article class="card">
+      <div class="calhead">
+        <button class="nav" id="cal-prev" aria-label="前の月">‹</button>
+        <h2 id="cal-t"></h2>
+        <button class="nav" id="cal-next" aria-label="次の月">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <p class="legend2">🌸 声に出した日　🌙 おやすみの日（休むのも、続けるコツ）　日にちを押すと、その日の文が見られます。</p>
+      <div class="dayinfo" id="dayinfo"></div>
+    </article>
+    <p class="where" id="where"></p>
+  </section>
+
+  <section id="v-review" hidden>
+    <article class="card">
+      <div class="chips light" id="rcats" role="group" aria-label="カテゴリ"></div>
+      <p class="note" id="rv-note"></p>
+      <button class="btn sec wide" id="rv-all" aria-pressed="false">まだの文も見る</button>
+    </article>
+    <ul class="list" id="rv-list"></ul>
+  </section>
+
+  <section id="v-mine" hidden>
+    <article class="card">
+      <h2>言いたいことを、日本語で</h2>
+      <label for="ja-in">言いたいこと</label>
+      <textarea id="ja-in" placeholder="例：発酵食品を毎日少しずつ食べています"></textarea>
+      <label for="cat-in">カテゴリ</label>
+      <select id="cat-in">
+        <option value="daily">日常</option>
+        <option value="travel">旅行</option>
+        <option value="me" selected>私の仕事・活動</option>
+      </select>
+      <button class="btn big" id="suggest" hidden>英語の候補を出す</button>
+      <p class="note" id="sg-note"></p>
+      <div id="cands"></div>
+      <details id="manual">
+        <summary>英語を自分で入れる</summary>
+        <label for="en-in">英語</label>
+        <input type="text" id="en-in" lang="en" autocomplete="off" autocapitalize="sentences">
+        <button class="btn sec wide" id="save-own">この文を保存する</button>
+      </details>
+    </article>
+    <h2>保存した文</h2>
+    <p class="note" style="margin:-6px 0 12px">保存した文は、次の「今日の1文」に順番に出てきます。</p>
+    <ul class="list" id="mine-list"></ul>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="画面の切りかえ">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>今日</a>
+  <a href="#stamps" data-v="stamps"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>スタンプ帳</a>
+  <a href="#review" data-v="review"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>復習</a>
+  <a href="#mine" data-v="mine"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>じぶんの文</a>
+</nav>
+
+<div class="ov" id="ov" hidden>
+  <div class="pop" role="dialog" aria-modal="true" aria-labelledby="ov-t">
+    <p class="e" id="ov-e">🌸</p>
+    <h2 id="ov-t"></h2>
+    <p id="ov-m"></p>
+    <div class="cakebox" id="ov-cake" hidden><p class="e">🍰</p><b>甘いものタイム！</b><p>🌸が3つたまりました。好きなおやつで、自分をねぎらってね。</p></div>
+    <button class="btn big" id="ov-close">とじる</button>
+    <button class="lnk" id="ov-undo">まちがえて押したときは、とりけす</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* =====================================================================
+   文のデータ
+   ・文を増やすときは、この配列の好きな場所に { … } を1つ足すだけ。
+     「ぜんぶ」を選んだときは、この並び順で出てきます。
+   ・id はほかと重ならない文字に（記録に使うので、一度決めたら変えない）
+   ・cat：daily＝日常 ／ travel＝旅行 ／ me＝私の仕事・活動
+   ・say：強く言うところを *  * で囲む。つなげて言うところは ‿
+   ・tts：読み上げを英文と変えたいときだけ（大文字の名前など）
+   ===================================================================== */
+const SENTENCES=[
+{id:"b01",cat:"me",scene:"自己紹介",en:"Hi, I'm Nozomi. Nice to meet you.",
+ say:"*Hi*, I'm *Nozomi*. *Nice* to *meet*‿you.",
+ tip:"名前は少しゆっくり、はっきり。meet と you はつなげて、ひと息で。",
+ ja:"こんにちは、希です。はじめまして。",
+ why:"I'm は I am を縮めた形。会話ではほぼ必ず縮めます。そのほうが、やわらかく聞こえるから。Nice to meet you は「会えてうれしい」のセット。丸ごと覚えればOK。",
+ memo:"初対面で、笑顔と一緒に。握手やハグの前のひとこと。"},
+{id:"b02",cat:"me",scene:"自己紹介",en:"I'm from Japan.",
+ say:"I'm from Ja*pan*.",
+ tip:"Japan は後ろ半分（pan）を強く、高く。前を強くすると通じにくくなります。",
+ ja:"日本から来ました。",
+ why:"「来ました」だから came を使いたくなりますが、英語では I'm from 〜 が定番。「私は〜の出身です」という、今の自分の説明だからです。",
+ memo:"「Where are you from?（どこから来たの？）」と聞かれたら。Japan を Tokyo などの町の名前にしてもOK。"},
+{id:"b03",cat:"me",scene:"MUSUBI",en:"I run a community called MUSUBI.",tts:"I run a community called Musubi.",
+ say:"I *run* a com*mu*nity called *Musubi*.",
+ tip:"community は2つ目のかたまり（mu）を強く。called は軽く、さらっと。",
+ ja:"MUSUBIというコミュニティをやっています。",
+ why:"run は「走る」だけでなく「回す・運営する」の意味でよく使います。お店や会を回している感じ。called 〜 は「〜という名前の」。名前を後ろにつけるだけで紹介できます。",
+ memo:"「What do you do?（お仕事は？）」と聞かれたときに。"},
+{id:"b04",cat:"me",scene:"腸活・発酵",en:"I share tips on gut health.",
+ say:"I *share* *tips* on *gut* *health*.",
+ tip:"tips と gut は短く切る。health の最後は、舌先を前歯に軽く当てて息だけ出す。",
+ ja:"腸の健康について伝えています。",
+ why:"share は「伝える・分かち合う」。teach（教える）より、対等でやわらかい感じ。tips は「ちょっとしたコツ」。gut は「おなか・腸」の日常の言葉で、gut health は海外でもよく使われます。",
+ memo:"自分の活動を紹介するときに。続けて発酵食品の話をしても。"},
+{id:"b05",cat:"me",scene:"AIと相棒",en:"I see AI as a partner for people.",
+ say:"I *see* A‿*I* as a *part*ner for *peo*ple.",
+ tip:"AI は2つのアルファベットをつなげて、後ろの I を強く。partner の r は舌を奥に引くだけ、巻きすぎない。",
+ ja:"AIは人の相棒だと思っています。",
+ why:"see A as B で「AをBだと見ている・とらえている」。I think より「私はこういう見方をしている」という自分の考えが、はっきり伝わります。partner は「相棒・パートナー」。",
+ memo:"AIの話題になったとき、自分の考えをひとことで。"},
+{id:"b06",cat:"daily",scene:"感謝",en:"Thank you. I really appreciate it.",
+ say:"*Thank* you. I *real*ly ap*pre*ciate‿it.",
+ tip:"thank の th は、舌先を前歯で軽くはさむ。appreciate は真ん中（pre）を強く、it とつなげる。",
+ ja:"ありがとう。本当に感謝しています。",
+ why:"Thank you だけでも十分。でも I appreciate it を足すと「してくれたこと」をちゃんと受け取った感じが出て、気持ちが深く伝わります。it は「あなたがしてくれたこと」。",
+ memo:"道を教えてもらった、助けてもらった、ごちそうになった。どんな場面でも。"},
+{id:"b07",cat:"travel",scene:"観光・景色",en:"This view is so peaceful. I love it.",
+ say:"This *view* is *so* *peace*ful. I *love*‿it.",
+ tip:"view は、上の歯を下くちびるに軽く当てて始める。love と it はつなげて、ひと息で。",
+ ja:"この景色、とても穏やかで大好きです。",
+ why:"view は「眺め・景色」。peaceful は「平和な」だけでなく「心が落ち着く、穏やかな」。so をつけると気持ちがこもります。I love it で「大好き！」がまっすぐ伝わります。",
+ memo:"ハワイの海や夕日を見ながら、となりの人に。"},
+{id:"b08",cat:"daily",scene:"気持ち",en:"I'm enjoying some time on my own.",
+ say:"I'm en*joy*ing some *time* on my *own*.",
+ tip:"enjoying は真ん中（joy）を強く。最後の own を少し長めに、ゆったり。",
+ ja:"一人の時間を楽しんでいます。",
+ why:"on my own は「自分ひとりで」。alone より前向きで、さみしいのではなく「自分で選んで、ひとりを楽しんでいる」感じ。〜ing の形で「今まさに楽しんでいる最中」が伝わります。",
+ memo:"ひとり旅やカフェで「一人なの？」と聞かれたとき、笑顔で。"},
+{id:"b09",cat:"daily",scene:"お願い",en:"Could you say that again, more slowly?",
+ say:"Could‿you *say* that a*gain*, more *slow*ly?",
+ tip:"could と you はつなげて、やわらかく。最後は語尾を上げると、お願いの感じが出ます。",
+ ja:"もう一度、ゆっくり言ってもらえますか？",
+ why:"Could you 〜? は「〜してもらえますか？」のていねいなお願い。Can you より一段やさしい。聞き返すのは失礼ではなく「ちゃんと聞きたい」の合図。堂々と使ってOK。",
+ memo:"早口で聞き取れなかったとき。これ一つで会話が止まらない、お守りの一文。"},
+{id:"b10",cat:"daily",scene:"あいさつ",en:"Hope to see you again soon!",
+ say:"*Hope* to *see*‿you a*gain* *soon*!",
+ tip:"see と you はつなげて。soon は口をすぼめて、少しのばす。",
+ ja:"また近いうちに会えたらうれしいです。",
+ why:"「また会いましょう」は Let's meet again より、こちらが自然。「また会えたらいいな」という願いの形にすると、押しつけがなく、やさしく響きます。最初の I は会話ではよく省きます。",
+ memo:"別れぎわに。手をふりながら、ハグしながら。"},
+
+{id:"d01",cat:"daily",scene:"あいさつ",en:"I'm doing great, thanks. How about you?",
+ say:"I'm *do*ing *great*, *thanks*. How a*bout* *you*?",
+ tip:"最後の you を強く、語尾を上げる。「あなたは？」の気持ちがのります。",
+ ja:"元気です、ありがとう。あなたは？",
+ why:"How are you? と聞かれたら、こう返すのが定番。I'm fine, thank you. And you? は教科書っぽく聞こえがち。How about you? で聞き返すと、会話のボールを相手に返せます。",
+ memo:"お店の人、ホテルの人、会う人みんなに聞かれます。あいさつの一部なので気軽に。"},
+{id:"t01",cat:"travel",scene:"空港",en:"I'm here for sightseeing.",
+ say:"I'm *here* for *sight*seeing.",
+ tip:"sightseeing は前（sight）を強く。gh は読みません。",
+ ja:"観光で来ました。",
+ why:"入国審査で「What's the purpose of your visit?（目的は？）」と聞かれたら、これ。for のあとに目的を置くだけ。仕事なら for business。",
+ memo:"空港の入国審査で。短く、はっきりがいちばん。"},
+{id:"w01",cat:"me",scene:"MUSUBI",en:"MUSUBI means \"connection\" in Japanese.",tts:"Musubi means connection in Japanese.",
+ say:"*Musubi* *means* con*nec*tion in Japa*nese*.",
+ tip:"connection は真ん中（nec）を強く。Japanese は最後（nese）を強く。",
+ ja:"MUSUBIは、日本語で「つながり」という意味です。",
+ why:"〜 means … で「〜は…という意味です」。日本語の名前を紹介するときの決まった形。意味がわかると、相手の心に残ります。",
+ memo:"コミュニティの名前を紹介したあと、続けて。"},
+{id:"d02",cat:"daily",scene:"天気",en:"It's a beautiful day, isn't it?",
+ say:"It's a *beau*tiful *day*, *is*n't‿it?",
+ tip:"isn't it は一つの言葉のようにつなげて、語尾を下げると「ですよね」の感じ。",
+ ja:"いい天気ですね。",
+ why:"最後の isn't it? は「〜ですよね？」と同意を求める合図。日本語の「ね」と同じ働きです。天気の話は、知らない人とも話せる万能の話題。",
+ memo:"エレベーターやバス停で、知らない人とのひとことに。"},
+{id:"t02",cat:"travel",scene:"空港",en:"I'll be staying for one week.",
+ say:"I'll be *stay*ing for *one* *week*.",
+ tip:"one week は2つともはっきり。数字は指で見せても伝わります。",
+ ja:"1週間滞在します。",
+ why:"「How long are you staying?（どれくらい滞在？）」への返事。I'll be 〜ing は「〜することになっている」。For one week. だけでも十分通じます。",
+ memo:"入国審査や、ホテルのチェックインで。"},
+{id:"w02",cat:"me",scene:"MUSUBI",en:"It's a place where people support each other.",
+ say:"It's a *place* where *peo*ple sup*port* each‿*oth*er.",
+ tip:"support は後ろ（port）を強く。each other はつなげて、ひと息で。",
+ ja:"人と人が支え合う場所です。",
+ why:"a place where 〜 で「〜する場所」。where のあとに、どんな場所かを説明するだけ。each other は「お互いに」。",
+ memo:"MUSUBIがどんな場所か聞かれたときに。"},
+{id:"d03",cat:"daily",scene:"体調",en:"I'm a little tired, but I'm okay.",
+ say:"I'm a *lit*tle *tired*, but I'm o*kay*.",
+ tip:"little の真ん中は軽く、はねるように。okay は後ろを強く。",
+ ja:"少し疲れているけど、大丈夫です。",
+ why:"but I'm okay を足すと、相手を心配させすぎずに今の状態を伝えられます。正直さと思いやりが両方入った言い方。",
+ memo:"長旅のあと「Are you okay?」と聞かれたときに。"},
+{id:"t03",cat:"travel",scene:"空港",en:"Is this the line for check-in?",
+ say:"Is this the *line* for *check*-in?",
+ tip:"line の l は、舌先を上の歯ぐきにつけて。最後は語尾を上げる。",
+ ja:"これはチェックインの列ですか？",
+ why:"line は「線」だけでなく「（人の）列」。並ぶ前に確かめると安心。Is this 〜? で「これは〜ですか？」と何でも確認できます。",
+ memo:"空港やお店で、列に並ぶ前に。"},
+{id:"w03",cat:"me",scene:"腸活・発酵",en:"I love fermented foods like miso and natto.",
+ say:"I *love* fer*ment*ed *foods* like *mi*so and *nat*to.",
+ tip:"fermented は真ん中（ment）を強く。miso と natto は日本語のままでOK。",
+ ja:"味噌や納豆のような発酵食品が大好きです。",
+ why:"fermented は「発酵した」。fermented foods で「発酵食品」。like 〜 で「〜のような」と例を出すと、ぐっと伝わりやすくなります。",
+ memo:"食べ物や健康の話になったとき。発酵食品は海外でも人気の話題です。"},
+{id:"d04",cat:"daily",scene:"気持ち",en:"I'm so happy to be here.",
+ say:"I'm *so* *hap*py to be *here*.",
+ tip:"so を少し長めに、気持ちをこめて。here は最後をのばしすぎず、舌を奥に引く。",
+ ja:"ここに来られて、本当にうれしいです。",
+ why:"to be here で「ここにいられることが」。happy のあとに理由をつなげるだけで、何がうれしいのかまで伝わります。",
+ memo:"旅先でもイベントでも、招いてもらった場所で。"},
+{id:"t04",cat:"travel",scene:"ホテル",en:"Hi, I have a reservation. My name is Nozomi.",
+ say:"*Hi*, I have a reser*va*tion. My *name* is *Nozomi*.",
+ tip:"reservation は「va」のところを強く。名前はゆっくり。パスポートを見せながらでもOK。",
+ ja:"こんにちは、予約しています。名前は希です。",
+ why:"I have a reservation で「予約しています」。「予約を持っている」という英語らしい言い方。続けて名前を言えば、チェックインはほぼ完了です。",
+ memo:"ホテルのフロントや、レストランの入口で。"},
+{id:"w04",cat:"me",scene:"腸活・発酵",en:"When your gut is happy, you feel happier too.",
+ say:"When your *gut* is *hap*py, you *feel* *hap*pier *too*.",
+ tip:"gut は短く切る。最後の too は少しのばして、明るく。",
+ ja:"腸がごきげんだと、心もごきげんになります。",
+ why:"When 〜, … で「〜なとき、…」。腸を人のように happy と言うのが、英語らしくてかわいい表現。腸と心のつながりは、海外でも関心の高い話題です。",
+ memo:"腸活の魅力を、ひとことで伝えたいとき。"},
+{id:"d05",cat:"daily",scene:"気持ち",en:"That made my day!",
+ say:"That *made* my *day*!",
+ tip:"made と day を強く、明るく。",
+ ja:"おかげで、今日がいい日になりました！",
+ why:"make my day は「私の一日をいい日にする」。ちょっとした親切や、うれしい言葉をもらったときの、とても英語らしい喜び方です。",
+ memo:"ほめられた、親切にされた、そんなときに笑顔で。"},
+{id:"t05",cat:"travel",scene:"ホテル",en:"Could I have some extra towels, please?",
+ say:"Could I *have* some *ex*tra *tow*els, please?",
+ tip:"extra は前を強く。towels は口を丸く大きく開けて始める。",
+ ja:"タオルを追加でもらえますか？",
+ why:"Could I have 〜? は「〜をもらえますか？」の、ていねいで万能なお願い。ほしいものを入れかえるだけで、ホテルでもお店でも使えます。",
+ memo:"ホテルのフロントや電話で。towels を water（水）などに入れかえて。"},
+{id:"w05",cat:"me",scene:"AIと相棒",en:"AI doesn't replace people. It helps us shine.",
+ say:"A‿*I* *does*n't re*place* *peo*ple. It *helps* us *shine*.",
+ tip:"replace は後ろ（place）を強く。shine は最後に気持ちをこめて、少しのばす。",
+ ja:"AIは人の代わりではありません。人が輝くのを助けてくれるんです。",
+ why:"replace は「取って代わる」。help のあとに「人」と「動き」を並べると「人が〜するのを助ける」。動きの前に to はいりません。",
+ memo:"「AIって怖くない？」と聞かれたときに。"},
+{id:"d06",cat:"daily",scene:"予定",en:"I'm going to the beach tomorrow.",
+ say:"I'm *go*ing to the *beach* to*mor*row.",
+ tip:"beach は口を横に引いて、長めにのばす。tomorrow は真ん中（mor）を強く。",
+ ja:"明日はビーチに行く予定です。",
+ why:"もう決まっている予定は I'm going to 〜（場所）でOK。「明日」は最後に置くのが英語のくせ。beach を museum（美術館）や market（市場）に入れかえて使えます。",
+ memo:"「明日なにするの？」と聞かれたときに。"},
+{id:"t06",cat:"travel",scene:"レストラン",en:"A table for one, please.",
+ say:"A *ta*ble for *one*, *please*.",
+ tip:"one をはっきり。指を1本立てると確実です。",
+ ja:"1人です（1人用の席をお願いします）。",
+ why:"「何名様？」への答えは、これだけでOK。A table for 〜, please. の 〜 に人数を入れます。two, three と変えるだけ。",
+ memo:"レストランの入口で。"},
+{id:"w06",cat:"me",scene:"発信活動",en:"I make short videos about how families use AI.",
+ say:"I make *short* *vid*eos about *how* *fam*ilies use A‿*I*.",
+ tip:"videos は前（vid）を強く。use は最後をにごらせて、やわらかく。",
+ ja:"家族がAIをどう使うかの、短い動画を作っています。",
+ why:"about how 〜 で「どうやって〜するかについて」。how のあとは、ふつうの文の並び（families use AI）のままでOK。",
+ memo:"Instagramの活動を紹介するときに。"},
+{id:"d07",cat:"daily",scene:"予定",en:"Are you free this weekend?",
+ say:"Are you *free* this *week*end?",
+ tip:"free の f は、上の歯を下くちびるに当てて。weekend は前を強く。",
+ ja:"今週末、空いてますか？",
+ why:"free は「無料」だけでなく「空いている・ひまな」。誘う前のワンクッションとして使います。",
+ memo:"お茶やイベントに誘いたいとき。"},
+{id:"t07",cat:"travel",scene:"レストラン",en:"What do you recommend?",
+ say:"What do you recom*mend*?",
+ tip:"recommend は最後（mend）を強く。",
+ ja:"おすすめは何ですか？",
+ why:"メニューで迷ったら、お店の人に任せるのがいちばん。recommend は「すすめる」。会話のきっかけにもなります。",
+ memo:"レストランやカフェ、お土産屋さんで。"},
+{id:"w07",cat:"me",scene:"感謝",en:"I'm grateful for the people around me.",
+ say:"I'm *grate*ful for the *peo*ple a*round* me.",
+ tip:"grateful は前（grate）を強く。around は後ろを強く。",
+ ja:"まわりの人たちに感謝しています。",
+ why:"grateful は「ありがたく思う」。Thank you より、心の中にずっとある感謝を表す言葉。for のあとに、感謝している相手やことを置きます。",
+ memo:"自分の活動や人生について話すとき、最後のひとことに。"},
+{id:"d08",cat:"daily",scene:"感謝",en:"Thank you for your kindness.",
+ say:"*Thank* you for your *kind*ness.",
+ tip:"kind は口を大きく開けて始める。ness は軽く。",
+ ja:"親切にしてくれて、ありがとう。",
+ why:"Thank you for 〜 で「〜をありがとう」。for のあとに、ありがたかったことを入れるだけ。your help（手伝い）、your time（時間）にも入れかえられます。",
+ memo:"お世話になった人に、お別れのときに。"},
+{id:"t08",cat:"travel",scene:"レストラン",en:"Could I get the check, please?",
+ say:"Could I *get* the *check*, please?",
+ tip:"check の ch は、くちびるを少し前に突き出して。",
+ ja:"お会計をお願いします。",
+ why:"アメリカではお会計を check と言います。席で払うのが基本なので、テーブルでお店の人に声をかけます。get は「もらう」の軽い言い方。",
+ memo:"食事が終わったら、手を少し上げて。"},
+{id:"d09",cat:"daily",scene:"お願い",en:"Excuse me, could you help me?",
+ say:"Ex*cuse* me, could‿you *help* me?",
+ tip:"excuse は後ろを強く。help の p は、くちびるを閉じるだけで強く出さなくてOK。",
+ ja:"すみません、ちょっと助けてもらえますか？",
+ why:"Excuse me は話しかけるときの「すみません」。謝る sorry とは別物です。まず Excuse me で相手を止めて、それからお願い。この順番が英語の礼儀です。",
+ memo:"困ったとき、だれかに声をかける最初のひとこと。"},
+{id:"t09",cat:"travel",scene:"買い物",en:"I'm just looking, thank you.",
+ say:"I'm *just* *look*ing, thank you.",
+ tip:"just を少し強く。thank you はやわらかく、笑顔で。",
+ ja:"見ているだけです、ありがとう。",
+ why:"店員さんに「Can I help you?」と聞かれたときの定番。just で「ただ〜だけ」。断るときも thank you をつけると、感じよく伝わります。",
+ memo:"お店で声をかけられたとき。"},
+{id:"d10",cat:"daily",scene:"気持ち",en:"That sounds wonderful!",
+ say:"That *sounds* *won*derful!",
+ tip:"wonderful は最初を強く、あとは流すように。",
+ ja:"それはすてきですね！",
+ why:"sound は「〜に聞こえる」。相手の話を聞いて「それ、いいね！」と返す万能の相づち。wonderful を great や fun に変えてもOK。",
+ memo:"相手が予定や思い出を話してくれたときに。"},
+{id:"t10",cat:"travel",scene:"買い物",en:"Can I try this on?",
+ say:"Can I *try* this *on*?",
+ tip:"try this on はつなげて、最後の on を強く上げる。",
+ ja:"これ、試着してもいいですか？",
+ why:"try on で「試着する」。try（ためす）＋ on（身につける）なので、イメージどおり。服や帽子、アクセサリーにも使えます。",
+ memo:"洋服屋さんで、手に取った服を見せながら。"},
+{id:"d11",cat:"daily",scene:"天気",en:"It's a bit chilly today.",
+ say:"It's a *bit* *chil*ly to*day*.",
+ tip:"bit は短く。chilly の ch は、くちびるを少し前に。",
+ ja:"今日はちょっと肌寒いですね。",
+ why:"cold（寒い）より、chilly は「ひんやり・肌寒い」くらい。a bit をつけると「ちょっと」とやわらかくなります。",
+ memo:"朝晩の散歩や、レストランの冷房が強いときに。"},
+{id:"t11",cat:"travel",scene:"買い物",en:"How much is this?",
+ say:"How *much* is *this*?",
+ tip:"much と this を強く。指さしながらでOK。",
+ ja:"これはいくらですか？",
+ why:"値段を聞くなら、これ一つで十分。much は「量」のことで、How much で「どれくらい（の金額）？」になります。",
+ memo:"市場やお土産屋さんで、指さしながら。"},
+{id:"t12",cat:"travel",scene:"道を聞く",en:"Excuse me, how do I get to the beach?",
+ say:"Ex*cuse* me, *how* do I *get*‿to the *beach*?",
+ tip:"get to はつなげて、さらっと。行き先の beach をいちばん強く。",
+ ja:"すみません、ビーチへはどう行けばいいですか？",
+ why:"get to 〜 は「〜にたどり着く」。How do I get to 〜? で「〜へはどう行けば？」。行き先を入れかえるだけで、どこへでも聞けます。",
+ memo:"道に迷ったとき。地図アプリの画面を見せながらでも。"},
+{id:"t13",cat:"travel",scene:"道を聞く",en:"Is it within walking distance?",
+ say:"Is it with*in* *walk*ing *dis*tance?",
+ tip:"walking の l は読みません。distance は前を強く。",
+ ja:"歩いて行ける距離ですか？",
+ why:"walking distance で「歩いて行ける距離」。タクシーにするか迷ったときの、便利なひとこと。",
+ memo:"ホテルの人や、道を教えてくれた人に。"},
+{id:"t14",cat:"travel",scene:"トラブル",en:"I think I lost my wallet.",
+ say:"I *think* I *lost* my *wal*let.",
+ tip:"lost は口を縦に大きく開けて。wallet は前を強く。",
+ ja:"財布をなくしたみたいです。",
+ why:"I think をつけると「〜みたい」と、まだ確かではない感じが出ます。あわてているときこそ、短い文でまず状況を伝えるのが大事。",
+ memo:"ホテルのフロントやお店、警察で。wallet を phone（スマホ）や passport に入れかえて。"},
+{id:"t15",cat:"travel",scene:"トラブル",en:"I don't feel well. Is there a pharmacy nearby?",
+ say:"I *don't* *feel* *well*. Is there a *phar*macy *near*by?",
+ tip:"feel と well の最後は、舌先を上の歯ぐきにつけて終わる。pharmacy は前を強く。",
+ ja:"体調がよくないです。近くに薬局はありますか？",
+ why:"I don't feel well は「なんだか具合が悪い」のやさしい言い方。pharmacy は薬局。nearby は「近くに」で、文の最後に置くだけ。",
+ memo:"旅先で体調をくずしたとき。ホテルのフロントで聞くと安心。"},
+{id:"t16",cat:"travel",scene:"トラブル",en:"My room key doesn't work.",
+ say:"My *room* *key* *does*n't *work*.",
+ tip:"work は口を小さく、こもった音で。口を大きく開けると walk（歩く）に聞こえます。",
+ ja:"部屋のカギが使えません。",
+ why:"doesn't work は「動かない・使えない」。機械でもカードでも、うまくいかないものは全部これでOK。key を Wi-Fi に入れかえても使えます。",
+ memo:"ホテルのフロントで、カードキーを見せながら。"},
+{id:"t17",cat:"travel",scene:"観光・景色",en:"Could you take a picture of us?",
+ say:"Could‿you *take* a *pic*ture of‿us?",
+ tip:"picture は前を強く。of us はつなげて軽く。",
+ ja:"写真を撮っていただけますか？",
+ why:"take a picture で「写真を撮る」。of us（私たちの）を of me（私の）に変えれば、ひとり旅でも。撮ってもらったら Thank you so much! を忘れずに。",
+ memo:"景色のいい場所で、近くの人にスマホを渡しながら。"}
+];
+
+const CATS=[["all","ぜんぶ"],["daily","日常"],["travel","旅行"],["me","私の仕事・活動"]];
+const CN={daily:"日常",travel:"旅行",me:"私の仕事・活動"};
+const MAIN_MSG=["言えたね。その一言が、いつか誰かに届きます。","声に出せた。それが、いちばん大事なこと。","今日の1文、ちゃんと口から出ました。","英語が少しずつ、希さんの言葉になっていきます。","いい声でした。明日の自分が、きっと助かります。"];
+const BONUS_MSG=["おまけの1文まで！今日はとくべつな日です。","おまけ、すごい！その欲ばり、最高です。","もう1文いけちゃいましたね。のびのびいきましょう。"];
+const VIEWS={today:"今日の1文",stamps:"スタンプ帳",review:"復習リスト",mine:"じぶんの文"};
+const WD="日月火水木金土";
+const LK="nozomi-1bun.v1";
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtSay=s=>esc(s).replace(/\*([^*]+)\*/g,"<b>$1</b>").replace(/‿/g,"<i>‿</i>");
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>key(new Date());
+const jdate=k=>{const d=parse(k);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）"};
+const jshort=k=>{const d=parse(k);return (d.getMonth()+1)+"月"+d.getDate()+"日"};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+
+/* ---------- 記録 ---------- */
+let S={days:{},mine:[]};
+let cat="all",mode=null,curId=null,calM=null,selDay=null,rcat="all",showAll=false,where="local";
+let openIds=new Set(),editId=null,delId=null,cands=[],lastAct=null;
+let db=null,base="",q=Promise.resolve(),tts=null,sample=null,sampleState="wait",booted=false;
+
+function cleanDay(v){if(!v||typeof v!=="object")return null;return{m:v.m==="f"||v.m==="r"?v.m:"",ids:Array.isArray(v.ids)?v.ids.filter(x=>typeof x==="string").slice(0,60):[]}}
+function cleanMine(id,v){if(!v||typeof v!=="object")return null;const en=str(v.en,400);if(!en)return null;
+  return{id:String(id),own:true,cat:CN[v.cat]?v.cat:"me",scene:str(v.scene,40)||"じぶんの文",en,say:str(v.say,500)||en,tip:str(v.tip,600),ja:str(v.ja,400),why:str(v.why,800),memo:str(v.memo,400),at:typeof v.at==="number"?v.at:0}}
+try{const j=JSON.parse(localStorage.getItem(LK)||"null");
+  if(j&&typeof j==="object"){for(const k in j.days||{}){if(/^\d{4}-\d\d-\d\d$/.test(k)){const c=cleanDay(j.days[k]);if(c)S.days[k]=c}}
+    S.mine=(Array.isArray(j.mine)?j.mine:[]).map(m=>cleanMine(m&&m.id,m)).filter(Boolean)}
+  const c=localStorage.getItem(LK+".cat");if(c&&(c==="all"||CN[c]))cat=c;
+}catch(e){}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+
+const mineSorted=()=>[...S.mine].sort((a,b)=>a.at-b.at);
+const all=()=>[...mineSorted(),...SENTENCES];
+const byId=id=>all().find(s=>s.id===id);
+const listFor=c=>all().filter(s=>c==="all"||s.cat===c);
+function doneMap(){const m={};for(const k of Object.keys(S.days).sort()){const d=S.days[k];if(d&&d.m==="f")for(const id of d.ids)m[id]=k}return m}
+function counts(){let f=0,b=0;for(const d of Object.values(S.days)){if(d&&d.m==="f"&&d.ids.length){f++;b+=d.ids.length-1}}return{f,b,c:Math.floor(f/3)}}
+function nextSentence(c){
+  const dm=doneMap(),L=listFor(c);if(!L.length)return null;
+  const u=L.find(s=>!dm[s.id]);if(u)return u;
+  const t=S.days[today()],tid=(t&&t.ids)||[];
+  const r=L.filter(s=>!tid.includes(s.id)).sort((a,b)=>dm[a.id]<dm[b.id]?-1:dm[a.id]>dm[b.id]?1:0);
+  return r[0]||L[0];
+}
+
+/* ---------- 保存（Claudeアカウントの自分だけの場所／つながらないときはこの端末） ---------- */
+function wfail(e){flash(e&&e.code==="quota_exceeded"?"保存できる量がいっぱいです。":"保存がうまくいきませんでした。この端末には残っています。")}
+function pushDay(t,day){
+  if(!db)return;const ref=db.doc(base+"/m"+t.slice(0,7)),body={days:{[t]:day}};
+  q=q.then(async()=>{try{await ref.update(body)}catch(e){
+    if(e&&e.code==="invalid_argument"){try{const sn=await ref.get();
+      if(sn.exists){const b=JSON.parse(JSON.stringify(sn.data()||{}));if(!b.days||typeof b.days!=="object")b.days={};b.days[t]=day;await ref.set(b)}
+      else await ref.set(body)}catch(e2){wfail(e2)}}
+    else wfail(e)}});
+}
+function setDay(t,day){S.days[t]=day;saveLocal();pushDay(t,day)}
+function mineRef(id){return db.doc(base+"/profile").collection("mine").doc(id)}
+function pushMine(s){if(!db)return;const{own,...b}=s;q=q.then(()=>mineRef(s.id).set(b).catch(wfail))}
+function dropMine(id){if(!db)return;q=q.then(()=>mineRef(id).delete().catch(wfail))}
+
+function boot(){
+  const C=window.claude;if(booted||!C||typeof C.use!=="function")return;booted=true;
+  C.use("tts").then(t=>{tts=t||null}).catch(()=>{});
+  C.use("sample").then(s=>{sample=s||null;sampleState=sample?"ok":"no";formState()}).catch(()=>{sampleState="no";formState()});
+  (async()=>{try{
+    const[d,u]=await Promise.all([C.use("db"),C.use("user")]);if(!d||!u)return;
+    const id=await u.id();if(!id||typeof id!=="string")return;
+    db=d;base="data/users/"+id;where="db";
+    let doneD=false,doneM=false;
+    const tm=setTimeout(()=>flash("記録の読み込みに時間がかかっています。いまは、この端末の記録を表示しています。",6000),10000);
+    const fail=e=>{clearTimeout(tm);if(e&&(e.code==="revoked"||e.code==="not_granted")){db=null;where="local";render()}};
+    db.collection(base).onSnapshot(sn=>{
+      if(sn.metadata.fromCache&&sn.empty)return;
+      const days={};
+      for(const doc of sn.docs){if(!/^m\d{4}-\d\d$/.test(doc.id))continue;const ds=(doc.data()||{}).days;
+        if(ds&&typeof ds==="object")for(const k in ds){if(/^\d{4}-\d\d-\d\d$/.test(k)){const c=cleanDay(ds[k]);if(c)days[k]=c}}}
+      if(!sn.metadata.fromCache){clearTimeout(tm);
+        if(!doneD){doneD=true;for(const k in S.days){const v=S.days[k];if(!(k in days)&&v&&v.m){days[k]=v;pushDay(k,v)}}}}
+      S.days=days;saveLocal();render();
+    },fail);
+    db.doc(base+"/profile").collection("mine").onSnapshot(sn=>{
+      if(sn.metadata.fromCache&&sn.empty)return;
+      const list=sn.docs.map(d=>cleanMine(d.id,d.data())).filter(Boolean);
+      if(!sn.metadata.fromCache&&!doneM){doneM=true;for(const m of S.mine){if(!list.some(x=>x.id===m.id)){list.push(m);pushMine(m)}}}
+      S.mine=list;saveLocal();render();
+    },fail);
+    render();
+  }catch(e){}})();
+}
+
+/* ---------- 音声 ---------- */
+function flash(m,ms){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{t.hidden=true},ms||3200)}
+async function speak(s,slow,btn){
+  if(!s)return;const text=s.tts||s.en;
+  document.querySelectorAll(".on[data-play]").forEach(b=>b.classList.remove("on"));
+  if(btn)btn.classList.add("on");
+  const done=()=>{if(btn)btn.classList.remove("on")};
+  if(tts){try{await tts.speak(text,{language:"en",rate:slow?0.75:1});done();return}
+    catch(e){const c=e&&e.code;
+      if(c==="not_granted"||c==="capability_disabled"||c==="capability_removed"||c==="unavailable")tts=null;
+      else{done();if(c==="rate_limited"||c==="busy")flash("少し待ってから、もう一度押してください。");return}}}
+  const ss=window.speechSynthesis;
+  if(!ss||typeof SpeechSynthesisUtterance==="undefined"){done();flash("この画面では音声が使えません。");return}
+  try{ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.7:0.95;
+    const vs=ss.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+    u.onend=done;u.onerror=done;ss.speak(u)}catch(e){done()}
+}
+
+/* ---------- 画面 ---------- */
+const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"today"};
+
+function parts(s){return `
+<div class="part"><h3>発音のヒント</h3><p class="say" lang="en">${fmtSay(s.say||s.en)}</p>${s.tip?`<p>${esc(s.tip)}</p>`:""}<p class="legend">太字＝強く言うところ　‿＝つなげて言うところ</p></div>
+<div class="part"><h3>意味</h3><p class="ja">${esc(s.ja)}</p></div>
+${s.why?`<div class="part"><h3>なぜこの言い方？</h3><p>${esc(s.why)}</p></div>`:""}
+${s.memo?`<div class="part"><h3>場面のメモ</h3><p>${esc(s.memo)}</p></div>`:""}`}
+const playBtns=id=>`<div class="play"><button class="btn sec" data-play="${esc(id)}">▶ 聞く</button><button class="btn sec" data-play="${esc(id)}" data-slow="1">▶ ゆっくり</button></div>`;
+
+function renderTop(v){
+  const t=today(),{f}=counts();
+  $("count").textContent="🌸 "+f;
+  $("date").textContent=jdate(t);
+  $("cats").hidden=v!=="today";
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  for(const k in VIEWS)$("v-"+k).hidden=k!==v;
+}
+
+function renderToday(){
+  $("cats").innerHTML=CATS.map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join("");
+  const t=today(),d=S.days[t],ids=(d&&d.m==="f"&&d.ids)||[];
+  let s=null,st="new";
+  if(mode==="bonus"){s=nextSentence(cat);st="bonus"}
+  else if(ids.length){s=byId(ids[ids.length-1]);st="done";if(!s){s=nextSentence(cat);st="bonus"}}
+  else s=nextSentence(cat);
+  const resting=d&&d.m==="r";
+  $("lead").textContent=st==="done"?"今日の1文、できました":st==="bonus"?"おまけの1文":resting?"今日はおやすみの日":"今日の1文";
+  $("sub").textContent=st==="new"?(resting?"ゆっくり休んでね。気が向いたら、声に出してもOK。":"聞いて、まねして、声に出したら🌸を押すだけ。"):st==="done"?(ids.length>1?"おまけまで、"+ids.length+"文も言えました。":"今日はもう十分。また明日。"):"やらなくても大丈夫。気が向いたらどうぞ。";
+  if(!s){curId=null;$("card").innerHTML="<p>このカテゴリには、まだ文がありません。「じぶんの文」から足せます。</p>";return}
+  curId=s.id;
+  let act="";
+  if(st==="new")act=`<button class="btn big" id="did">🌸 声に出した！</button>${resting?"":`<button class="lnk" id="rest">今日はおやすみにする 🌙</button>`}`;
+  else if(st==="done")act=`<p class="msg">${ids.length>1?"🌸 今日の1文 ＋ おまけ "+(ids.length-1)+"文。すばらしい1日です。":"🌸 今日の1文、スタンプを押しました。"}</p><button class="btn sec wide" id="more">おまけで、もう1文（やらなくても大丈夫）</button>`;
+  else act=`<button class="btn big" id="did">🌸 おまけも声に出した！</button><button class="lnk" id="enough">今日はここまでにする</button>`;
+  $("card").innerHTML=`
+<div class="meta"><span class="tag">${esc(CN[s.cat])}｜${esc(s.scene)}</span>${st==="bonus"?`<span class="tag b">おまけ</span>`:""}${st==="done"?`<span class="done">🌸 できた</span>`:""}</div>
+<p class="en" lang="en">${esc(s.en)}</p>
+${playBtns(s.id)}
+${parts(s)}
+${act}`;
+}
+
+function renderStamps(){
+  const{f,b,c}=counts(),r=f%3;
+  $("st-f").textContent=f;$("st-c").textContent=c;$("st-b").textContent=b;
+  $("st-next").innerHTML=[0,1,2].map(i=>`<span class="slot${i<r?" on":""}">${i<r?"🌸":""}</span>`).join("")+`<span class="arrow">→</span><span class="cake">🍰</span>`;
+  $("st-nt").textContent=f===0?"🌸を3つためると、甘いもの🍰のごほうび。":r===0?"🍰 ごほうび達成！次の🍰へ、またのんびりと。":"あと"+(3-r)+"つで、甘いもの🍰";
+  const t=today(),now=parse(t);
+  if(!calM)calM=[now.getFullYear(),now.getMonth()];
+  const[y,m]=calM;
+  $("cal-t").textContent=y+"年"+(m+1)+"月";
+  const first=Object.keys(S.days).filter(k=>S.days[k].m==="f"||S.days[k].m==="r").sort()[0];
+  const lead=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  let h=[...WD].map(w=>`<span class="wd">${w}</span>`).join("");
+  for(let i=0;i<lead;i++)h+=`<span class="day empty"></span>`;
+  for(let i=1;i<=n;i++){
+    const k=key(new Date(y,m,i)),d=S.days[k];
+    const st=d&&d.m==="f"&&d.ids.length?"🌸":d&&d.m==="r"?"🌙":first&&k>=first&&k<t?"🌙":"";
+    const p=d&&d.m==="f"&&d.ids.length>1?`<span class="p">+${d.ids.length-1}</span>`:"";
+    const lbl=jshort(k)+(st==="🌸"?" 声に出した日":st==="🌙"?" おやすみの日":"");
+    h+=`<button class="day${k===t?" today":""}${k===selDay?" sel":""}" data-day="${k}" aria-label="${lbl}"><span class="n">${i}</span><span class="s">${st}</span>${p}</button>`;
+  }
+  $("cal").innerHTML=h;
+  $("cal-next").disabled=y>now.getFullYear()||(y===now.getFullYear()&&m>=now.getMonth());
+  renderDayInfo();
+  $("where").textContent=where==="db"?"記録は、あなたのClaudeアカウントの自分だけの場所に保存されています（ほかの人には見えません）。":"記録は、この端末のブラウザに保存されています。";
+}
+function renderDayInfo(){
+  const box=$("dayinfo");if(!selDay){box.innerHTML="";return}
+  const d=S.days[selDay],t=today();
+  if(d&&d.m==="f"&&d.ids.length){
+    box.innerHTML=`<h3 style="margin:0 0 8px">${esc(jdate(selDay))}　🌸</h3><ul class="list">`+d.ids.map((id,i)=>{const s=byId(id);if(!s)return"";
+      return `<li class="row"><button class="rp" data-play="${esc(id)}"><span class="e" lang="en">${esc(s.en)}</span><span class="j">${i?"おまけ｜":""}${esc(s.ja)}</span></button></li>`}).join("")+"</ul>";
+  }else if(selDay<t||(d&&d.m==="r")){box.innerHTML=`<p class="msg" style="margin:0">${esc(jdate(selDay))}　🌙 おやすみの日。休むのも、続けるための大事な時間です。</p>`}
+  else box.innerHTML="";
+}
+
+function rowHTML(s,date){
+  const open=openIds.has(s.id);
+  return `<li class="row${date?"":" rest"}"><button class="rp" data-play="${esc(s.id)}"><span class="e" lang="en">${esc(s.en)}</span><span class="j">${esc(s.ja)}</span></button>
+<div class="rmeta"><span>${date?esc(jshort(date)):"まだ"}｜${esc(CN[s.cat])}</span><span class="sp"></span><button class="mini" data-open="${esc(s.id)}" aria-expanded="${open}">${open?"とじる":"くわしく"}</button></div>
+${open?`<div class="det">${playBtns(s.id)}${parts(s)}</div>`:""}</li>`;
+}
+function renderReview(){
+  $("rcats").innerHTML=CATS.map(([k,n])=>`<button class="chip" data-rcat="${k}" aria-pressed="${k===rcat}">${n}</button>`).join("");
+  const dm=doneMap(),L=listFor(rcat);
+  const done=L.filter(s=>dm[s.id]).sort((a,b)=>dm[a.id]<dm[b.id]?1:dm[a.id]>dm[b.id]?-1:0);
+  const rest=showAll?L.filter(s=>!dm[s.id]):[];
+  $("rv-note").textContent=done.length?"言った文は "+done.length+" 文。英語を押すと、音声が流れます。":"ここには、声に出した文がたまっていきます。";
+  $("rv-all").textContent=showAll?"まだの文をかくす":"まだの文も見る（"+L.filter(s=>!dm[s.id]).length+"）";
+  $("rv-all").setAttribute("aria-pressed",showAll);
+  $("rv-list").innerHTML=done.map(s=>rowHTML(s,dm[s.id])).join("")+rest.map(s=>rowHTML(s,null)).join("");
+}
+
+function formState(){
+  $("suggest").hidden=!sample;
+  if(sampleState==="no")$("manual").open=true;
+}
+function renderCands(){
+  $("cands").innerHTML=cands.map((c,i)=>`<div class="cand"><span class="tag">${esc(c.label||"候補"+(i+1))}</span>
+<p class="en" lang="en">${esc(c.en)}</p>${playBtns("cand:"+i)}${parts(c)}<button class="btn big" data-pick="${i}">この文を保存する</button></div>`).join("");
+}
+function renderMine(force){
+  formState();
+  if(editId&&!force)return;
+  const L=[...S.mine].sort((a,b)=>b.at-a.at);
+  $("mine-list").innerHTML=L.length?L.map(s=>{
+    if(s.id===editId)return `<li class="row"><label for="ed-en">英語</label><input type="text" id="ed-en" lang="en" value="${esc(s.en)}">
+<label for="ed-ja">日本語</label><input type="text" id="ed-ja" value="${esc(s.ja)}">
+<label for="ed-memo">場面のメモ</label><input type="text" id="ed-memo" value="${esc(s.memo)}">
+<label for="ed-cat">カテゴリ</label><select id="ed-cat">${Object.entries(CN).map(([k,n])=>`<option value="${k}"${k===s.cat?" selected":""}>${n}</option>`).join("")}</select>
+<div class="play" style="margin-top:14px"><button class="btn sec" data-save-edit="${esc(s.id)}">保存する</button><button class="btn sec" data-cancel-edit="1">やめる</button></div></li>`;
+    return `<li class="row"><button class="rp" data-play="${esc(s.id)}"><span class="e" lang="en">${esc(s.en)}</span><span class="j">${esc(s.ja)}</span></button>
+<div class="rmeta"><span>${esc(CN[s.cat])}</span><span class="sp"></span>${delId===s.id?`<span>消しますか？</span><button class="mini warn" data-del-yes="${esc(s.id)}">消す</button><button class="mini" data-del-no="1">やめる</button>`:`<button class="mini" data-edit="${esc(s.id)}">直す</button><button class="mini warn" data-del="${esc(s.id)}">消す</button>`}</div></li>`}).join(""):`<li class="row"><p style="margin:0">まだありません。上の欄に、言ってみたい日本語を書いてみてください。</p></li>`;
+}
+
+function render(){
+  const v=view();renderTop(v);
+  if(v==="today")renderToday();else{$("lead").textContent=VIEWS[v];$("sub").textContent=v==="stamps"?"たまった🌸を、ながめる場所。":v==="review"?"言った文を、もう一度聞ける場所。":"言いたいことを、英語にしてためる場所。";
+    if(v==="stamps")renderStamps();else if(v==="review")renderReview();else renderMine()}
+}
+
+/* ---------- 操作 ---------- */
+function pop(e,t,m,cake,undo){$("ov-e").textContent=e;$("ov-t").textContent=t;$("ov-m").textContent=m;$("ov-cake").hidden=!cake;$("ov-undo").hidden=!undo;$("ov").hidden=false;$("ov-close").focus()}
+function did(){
+  if(!curId)return;const t=today(),d=S.days[t],ids=d&&d.m==="f"?[...d.ids]:[];
+  if(ids.includes(curId))return;
+  lastAct={t,id:curId,prev:d?{m:d.m,ids:[...d.ids]}:{m:"",ids:[]}};
+  ids.push(curId);setDay(t,{m:"f",ids});mode=null;
+  const{f}=counts();
+  if(ids.length===1)pop("🌸","スタンプ、ひとつ。",pick(MAIN_MSG)+"　🌸 合計 "+f+" 日",f%3===0,true);
+  else pop("🌸","おまけ、できました！",pick(BONUS_MSG),false,true);
+  render();
+}
+function rest(){
+  const t=today(),d=S.days[t];if(d&&d.m==="f")return;
+  lastAct={t,prev:d?{m:d.m,ids:[...d.ids]}:{m:"",ids:[]}};
+  setDay(t,{m:"r",ids:[]});
+  pop("🌙","今日はおやすみ","休むのも、続けるための大事な練習です。また気が向いたときに。",false,true);
+  render();
+}
+function undo(){if(!lastAct)return;setDay(lastAct.t,lastAct.prev);lastAct=null;$("ov").hidden=true;render()}
+
+async function suggest(){
+  const ja=$("ja-in").value.trim();if(!ja){flash("言いたいことを、日本語で書いてください。");$("ja-in").focus();return}
+  if(!sample)return;
+  const b=$("suggest");b.disabled=true;b.textContent="考えています…";$("sg-note").textContent="";
+  const prompt=`あなたは、英語が苦手な大人に「通じる・伝わる英語」を教える、やさしい先生です。
+次の日本語を、海外の人と対面で話すときに自然に言える英語にしてください。
+
+言いたいこと：「${ja}」
+
+ルール：
+- 完璧さより、短くて言いやすく、気持ちが伝わる英語にする。
+- 候補は3つ。1つ目は「いちばんシンプル」、2つ目は「ていねい」、3つ目は「気持ちがもっと伝わる」言い方。
+- 解説は日本語。なぜその言い方になるのかを、短くわかりやすく。文法用語はなるべく使わず、使うときは日常の言葉に言い換える。
+- 発音のヒントは日本語。カタカナで読み方を書くのは禁止。強く言う所、つなげて言う所、口の形などを伝える。
+- say は英文と同じ文で、強く言う部分（単語または音節）を *アスタリスク* で囲み、つなげて読む単語どうしの間のスペースを ‿ に置きかえたもの。
+- cat は、この文に合うカテゴリを daily（日常）、travel（旅行）、me（自分の仕事・活動）から1つ。
+
+次の形のJSONだけを返してください：
+{"cat":"daily","candidates":[{"label":"シンプル","en":"英文","say":"強弱つきの英文","tip":"発音のヒント","ja":"英文の日本語の意味","why":"なぜこの言い方か（2文まで）","memo":"使える場面（1文）"}]}`;
+  try{
+    const v=await sample.json(prompt,{modelTier:"default"});
+    const list=(v&&Array.isArray(v.candidates)?v.candidates:[]).slice(0,3).map((c,i)=>({id:"cand:"+i,label:str(c&&c.label,20),en:str(c&&c.en,400),say:str(c&&c.say,500),tip:str(c&&c.tip,600),ja:str(c&&c.ja,400),why:str(c&&c.why,800),memo:str(c&&c.memo,400)})).filter(c=>c.en);
+    if(v&&CN[v.cat]&&!$("cat-in").dataset.touched)$("cat-in").value=v.cat;
+    cands=list;renderCands();
+    $("sg-note").textContent=list.length?"気に入った文の「保存する」を押してください。":"うまく作れませんでした。言い方を少し変えて、もう一度どうぞ。";
+  }catch(e){
+    const c=e&&e.code;
+    if(c==="not_granted"){sample=null;sampleState="no";formState();$("sg-note").textContent="英語の候補は使えない設定です。下の「英語を自分で入れる」から保存できます。"}
+    else $("sg-note").textContent=c==="rate_limited"?"少し時間をおいて、もう一度押してください。":"うまくいきませんでした。もう一度押してみてください。";
+  }
+  b.disabled=false;b.textContent="英語の候補を出す";
+}
+function addOwn(src){
+  const ja=$("ja-in").value.trim();
+  const s={id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),own:true,cat:$("cat-in").value,scene:"じぶんの文",
+    en:src.en,say:src.say||src.en,tip:src.tip||"",ja:ja||src.ja||"",why:src.why||"",memo:src.memo||"",at:Date.now()};
+  S.mine.push(s);saveLocal();pushMine(s);
+  $("ja-in").value="";$("en-in").value="";cands=[];renderCands();delete $("cat-in").dataset.touched;
+  $("sg-note").textContent="保存しました。次の「今日の1文」に出てきます。";
+  render();
+}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button,a");if(!el)return;const D=el.dataset;
+  if(D.play){const s=D.play.startsWith("cand:")?cands[+D.play.slice(5)]:byId(D.play);speak(s,!!D.slow,el);return}
+  if(D.cat){cat=D.cat;try{localStorage.setItem(LK+".cat",cat)}catch(x){}render();return}
+  if(D.rcat){rcat=D.rcat;renderReview();return}
+  if(D.day){selDay=selDay===D.day?null:D.day;renderStamps();return}
+  if(D.open){openIds.has(D.open)?openIds.delete(D.open):openIds.add(D.open);renderReview();return}
+  if(D.pick){const c=cands[+D.pick];if(c)addOwn(c);return}
+  if(D.edit){editId=D.edit;delId=null;renderMine(true);const f=$("ed-en");if(f)f.focus();return}
+  if(D.cancelEdit){editId=null;renderMine(true);return}
+  if(D.saveEdit){const s=S.mine.find(x=>x.id===D.saveEdit);if(s){const en=$("ed-en").value.trim();if(!en){flash("英語を入れてください。");return}
+      const plain=s.say.replace(/\*/g,"").replace(/‿/g," ");
+      Object.assign(s,{en,ja:$("ed-ja").value.trim(),memo:$("ed-memo").value.trim(),cat:$("ed-cat").value});if(plain!==en)s.say=en;
+      saveLocal();pushMine(s)}
+    editId=null;render();return}
+  if(D.del){delId=D.del;renderMine(true);return}
+  if(D.delNo){delId=null;renderMine(true);return}
+  if(D.delYes){S.mine=S.mine.filter(x=>x.id!==D.delYes);delId=null;saveLocal();dropMine(D.delYes);render();return}
+  switch(el.id){
+    case"did":did();break;
+    case"rest":rest();break;
+    case"more":mode="bonus";render();$("card").scrollIntoView({block:"start"});break;
+    case"enough":mode=null;render();break;
+    case"ov-close":$("ov").hidden=true;break;
+    case"ov-undo":undo();break;
+    case"cal-prev":{const[y,m]=calM;calM=m?[y,m-1]:[y-1,11];selDay=null;renderStamps();break}
+    case"cal-next":{const[y,m]=calM;calM=m<11?[y,m+1]:[y+1,0];selDay=null;renderStamps();break}
+    case"rv-all":showAll=!showAll;renderReview();break;
+    case"suggest":suggest();break;
+    case"save-own":{const en=$("en-in").value.trim();if(!en){flash("英語を入れてください。");$("en-in").focus();break}
+      if(!$("ja-in").value.trim()){flash("上の「言いたいこと」に日本語も書いてください。");$("ja-in").focus();break}addOwn({en});break}
+  }
+});
+$("cat-in").addEventListener("change",()=>{$("cat-in").dataset.touched="1"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)$("ov").hidden=true});
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+let lastDay=today();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!==lastDay){lastDay=today();mode=null;calM=null;render()}});
+addEventListener("claude:export",e=>{const dm=doneMap();e.detail.setRows("#rv-list",all().map(s=>({"英語":s.en,"日本語":s.ja,"カテゴリ":CN[s.cat],"場面":s.scene,"なぜこの言い方？":s.why,"言った日":dm[s.id]||""})))});
+
+render();
+boot();addEventListener("load",()=>{boot();if(!booted){sampleState="no";formState()}});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
