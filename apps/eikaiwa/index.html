@@ -319,7 +319,7 @@ const SENTENCES=[
  tip:"名前は少しゆっくり、はっきり。meet と you はつなげて、ひと息で。",
  ja:"こんにちは、希です。はじめまして。",
  why:"I'm は I am を縮めた形。会話ではほぼ必ず縮めます。そのほうが、やわらかく聞こえるから。Nice to meet you は「会えてうれしい」のセット。丸ごと覚えればOK。",
- memo:"初対面で、笑顔と一緒に。握手やハグの前のひとこと。"},
+ memo:"初対面で、笑顔と一緒に。名前が伝わりにくそうなときは、No-zo-mi と3つに区切って、ゆっくり言うと伝わります。"},
 {id:"b02",cat:"me",scene:"自己紹介",en:"I'm from Japan.",
  say:"I'm from Ja*pan*.",
  tip:"Japan は後ろ半分（pan）を強く、高く。前を強くすると通じにくくなります。",
@@ -743,7 +743,8 @@ async function speak(s,slow,btn){
 /* ---------- 発音チェック ---------- */
 const NUM={"1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten"};
 const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","that's":"that is","what's":"what is","there's":"there is","let's":"let us","don't":"do not","doesn't":"does not","isn't":"is not","aren't":"are not","can't":"can not","cannot":"can not","won't":"will not","i'll":"i will","you'll":"you will","i've":"i have","i'd":"i would","okay":"ok"};
-const FREE=new Set(["nozomi","musubi","miso","natto","a","an","the"]);
+const NAMES=new Set(["nozomi","musubi","miso","natto"]);
+const FREE=new Set([...NAMES,"a","an","the"]);
 function norm(w){return w.toLowerCase().replace(/[’‘`]/g,"'").split(/[-‐–—\/]/).flatMap(p=>{p=p.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"");if(!p)return[];p=NUM[p]||p;return(CONTR[p]||p).split(" ")})}
 function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let pr=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[b.length]}
 const same=(a,b)=>a===b||a+"s"===b||b+"s"===a||(a.length>3&&b.length>3&&lev(a,b)<=1);
@@ -766,10 +767,12 @@ function runCheck(auto){
   let msg=p>=0.9?"ばっちり！ちゃんと通じる英語です。":p>=0.7?"通じています！ピンクの単語だけ、もう少しはっきり言うと完ぺき。":p>=0.4?"おしい！ピンクの単語を、ゆっくり大きめに言ってみよう。":"機械にはうまく聞き取れなかったみたい。「▶ ゆっくり」を聞いてから、もう一度どうぞ。";
   if(p>=0.7&&curSt!=="done")msg+="下の🌸を押してね。";
   ckLast={id:s.id,heard,missed:sc.filter(t=>!t.ok).map(t=>t.w)};
+  const hw=new Set(heard.split(/\s+/).flatMap(norm)),nm=T.filter(t=>t.n.some(n=>NAMES.has(n))&&!t.n.every(n=>hw.has(n)));
+  const nameNote=nm.length?`<p class="msg" style="margin-top:10px">💡 ${esc(nm.map(t=>t.w.replace(/[^A-Za-z]/g,"")).join("、"))} のような日本の名前や言葉は、機械の辞書にないため、Naomi など近い英語に聞き取られることがよくあります。発音のせいではないので、点数には入れていません（灰色の文字）。</p>`:"";
   $("ck-res").innerHTML=`<div class="part"><h3>チェックの結果　聞き取れた単語 ${ok}／${sc.length}</h3>
 <p class="say" lang="en">${T.map(t=>`<span class="${t.ok?(t.free?"fr":""):"ng"}">${esc(t.w)}</span>`).join(" ")}</p>
 ${ckLast.missed.length?`<p class="legend">ピンク＝機械が聞き取れなかった単語</p>`:""}
-<p class="msg" style="margin-top:10px">${esc(msg)}</p>
+<p class="msg" style="margin-top:10px">${esc(msg)}</p>${nameNote}
 <p class="note">聞き取られた英語：「${esc(heard)}」</p>
 ${sample?`<button class="btn sec wide" id="ck-ai">AIに、くわしいアドバイスを聞く</button><p class="msg" id="ck-ai-out" hidden></p>`:""}</div>`;
 }
@@ -787,6 +790,7 @@ async function advise(btn){
 - 最初に、よかった点を1つほめる。
 - カタカナで読み方を書かない。口の形、舌の位置、強く言う所、つなげ方で伝える。
 - 音声認識の聞き間違いのこともあるので、決めつけない。
+- Nozomi、MUSUBI、miso、natto のような日本の名前や言葉は、音声認識が Naomi など別の言葉にしがちなので、発音の問題として扱わない。
 - 責める言い方をしない。文法用語はなるべく使わない。
 アドバイスの文章だけを返してください。`;
   try{const r=await sample(p,{modelTier:"default"});out.textContent=String(r&&r.text||"").trim()||"うまくいきませんでした。もう一度どうぞ。"}
