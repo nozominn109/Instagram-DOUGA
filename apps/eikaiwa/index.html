@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>希の1日1文</title>
-<meta name="claude:search" content="1日1文だけ練習する、やさしい英会話アプリ。今日の英文を聞いてまねして、声に出したら桜のスタンプを押します。スタンプが3つたまると甘いもののごほうび。日常・旅行・仕事と活動のカテゴリ、カレンダーのスタンプ帳、復習リスト、言いたい日本語から英文の候補を作るメモ欄つき。声に出した英語が聞き取れたかを確かめる発音チェックと、音声の案内だけで進む運転モードもあります。紫を基調にした、文字の大きな画面。">
+<meta name="claude:search" content="1日1文だけ練習する、やさしい英会話アプリ。今日の英文を聞いてまねして、声に出したら桜のスタンプを押します。スタンプが3つたまると甘いもののごほうび。日常・旅行・仕事と活動のカテゴリ、カレンダーのスタンプ帳、復習リスト、言いたい日本語から英文の候補を作るメモ欄つき。声に出した英語が聞き取れたかを確かめる発音チェックと、音声の案内だけで進む運転モード、週末に今週の文をまとめてふりかえる週末スペシャルもあります。紫を基調にした、文字の大きな画面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -135,6 +135,9 @@ summary{cursor:pointer;color:var(--plum);font-weight:700;min-height:44px;padding
 .tabs svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--acc)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:16px;z-index:40;max-width:90vw;text-align:center}
+.wk{border:3px solid var(--acc)}
+.wk h2{margin:0 0 6px}
+.bigja{font-size:clamp(24px,6.4vw,30px);font-weight:700;line-height:1.5;margin:14px 0 8px}
 .drivebtn{display:block;width:100%;margin-top:14px;min-height:54px;border-radius:16px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
 .h{font-size:22px;margin:0 0 4px}
 .ng{background:var(--acc);color:var(--accInk);border-radius:6px;padding:0 4px}
@@ -173,6 +176,7 @@ ol li{margin-bottom:6px}
 
 <main class="wrap">
   <section id="v-today">
+    <article class="card wk" id="wkcard" hidden></article>
     <article class="card" id="card"><p>今日の1文を準備しています…</p></article>
     <article class="card" id="ckcard">
       <h2 class="h">🎤 発音チェック</h2>
@@ -210,7 +214,7 @@ ol li{margin-bottom:6px}
         <button class="nav" id="cal-next" aria-label="次の月">›</button>
       </div>
       <div class="cal" id="cal"></div>
-      <p class="legend2">🌸 声に出した日　🌙 おやすみの日（休むのも、続けるコツ）　日にちを押すと、その日の文が見られます。</p>
+      <p class="legend2">🌸 声に出した日　💐 週末に今週のふりかえりをした日（🌸に数えます）　🌙 おやすみの日（休むのも、続けるコツ）　日にちを押すと、その日の文が見られます。</p>
       <div class="dayinfo" id="dayinfo"></div>
     </article>
     <p class="where" id="where"></p>
@@ -279,6 +283,8 @@ ol li{margin-bottom:6px}
         <p>・スマホはホルダーに固定して、音はカーオーディオかスピーカーで。</p>
         <p>・ほかのアプリ（地図など）に切りかえたり、画面が消えたりすると止まります。スマホの自動ロックを「なし」にしておくと安心です。</p>
         <p>・今日の1文を最後まで聞くと、🌸が自動でつきます。</p>
+        <p>・運転中は、機械の耳での発音チェックはできません（マイクを使うには画面にさわる必要があるため）。そのかわり、うしろから少しずつまねする発音練習が入っています。</p>
+        <p id="dv-wk" hidden>・今日は週末スペシャル。今週言った文を、ぜんぶふりかえります。最後まで聞くと💐がつきます。</p>
       </div>
       <label for="dv-n">復習する文の数</label>
       <select id="dv-n"><option value="3">3文（短め）</option><option value="5" selected>5文（ふつう）</option><option value="10">10文（長め）</option></select>
@@ -606,9 +612,19 @@ let S={days:{},mine:[]};
 let cat="all",mode=null,curId=null,calM=null,selDay=null,rcat="all",showAll=false,where="local";
 let openIds=new Set(),editId=null,delId=null,cands=[],lastAct=null;
 let db=null,base="",q=Promise.resolve(),tts=null,sample=null,sampleState="wait",booted=false;
+let wkList=[],wkIdx=0,wkShow=false;
 let dict=null,ckBuf="",ckT=null,ckA=null,ckFor=null,ckLast=null,curSt="new",drv=null,wl=null;
 
-function cleanDay(v){if(!v||typeof v!=="object")return null;return{m:v.m==="f"||v.m==="r"?v.m:"",ids:Array.isArray(v.ids)?v.ids.filter(x=>typeof x==="string").slice(0,60):[]}}
+function cleanDay(v){if(!v||typeof v!=="object")return null;const o={m:v.m==="f"||v.m==="r"?v.m:"",ids:Array.isArray(v.ids)?v.ids.filter(x=>typeof x==="string").slice(0,60):[]};if(v.wk&&o.m==="f")o.wk=1;return o}
+const isFlower=d=>!!(d&&d.m==="f"&&(d.ids.length||d.wk));
+function dayCopy(t){const d=S.days[t];const o={m:d?d.m:"",ids:d?[...d.ids]:[]};if(d&&d.wk)o.wk=1;return o}
+const isWeekend=()=>{const g=parse(today()).getDay();return g===0||g===6};
+function weekList(){
+  const now=parse(today()),from=key(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7)),t=today(),seen=new Set(),L=[];
+  for(const k of Object.keys(S.days).sort()){if(k<from||k>t)continue;const d=S.days[k];if(d&&d.m==="f")for(const id of d.ids){if(!seen.has(id)&&byId(id)){seen.add(id);L.push(id)}}}
+  if(L.length<3){const dm=doneMap();L.push(...Object.keys(dm).filter(id=>!seen.has(id)&&byId(id)).sort((a,b)=>dm[a]<dm[b]?1:-1).slice(0,5-L.length))}
+  return L.slice(0,10);
+}
 function cleanMine(id,v){if(!v||typeof v!=="object")return null;const en=str(v.en,400);if(!en)return null;
   return{id:String(id),own:true,cat:CN[v.cat]?v.cat:"me",scene:str(v.scene,40)||"じぶんの文",en,say:str(v.say,500)||en,tip:str(v.tip,600),ja:str(v.ja,400),why:str(v.why,800),memo:str(v.memo,400),at:typeof v.at==="number"?v.at:0}}
 try{const j=JSON.parse(localStorage.getItem(LK)||"null");
@@ -623,7 +639,7 @@ const all=()=>[...mineSorted(),...SENTENCES];
 const byId=id=>all().find(s=>s.id===id);
 const listFor=c=>all().filter(s=>c==="all"||s.cat===c);
 function doneMap(){const m={};for(const k of Object.keys(S.days).sort()){const d=S.days[k];if(d&&d.m==="f")for(const id of d.ids)m[id]=k}return m}
-function counts(){let f=0,b=0;for(const d of Object.values(S.days)){if(d&&d.m==="f"&&d.ids.length){f++;b+=d.ids.length-1}}return{f,b,c:Math.floor(f/3)}}
+function counts(){let f=0,b=0;for(const d of Object.values(S.days)){if(isFlower(d)){f++;b+=Math.max(0,d.ids.length-1)}}return{f,b,c:Math.floor(f/3)}}
 function nextSentence(c){
   const dm=doneMap(),L=listFor(c);if(!L.length)return null;
   const u=L.find(s=>!dm[s.id]);if(u)return u;
@@ -635,7 +651,7 @@ function nextSentence(c){
 /* ---------- 保存（Claudeアカウントの自分だけの場所／つながらないときはこの端末） ---------- */
 function wfail(e){flash(e&&e.code==="quota_exceeded"?"保存できる量がいっぱいです。":"保存がうまくいきませんでした。この端末には残っています。")}
 function pushDay(t,day){
-  if(!db)return;const ref=db.doc(base+"/m"+t.slice(0,7)),body={days:{[t]:day}};
+  if(!db)return;day={m:day.m,ids:day.ids,wk:day.wk?1:0};const ref=db.doc(base+"/m"+t.slice(0,7)),body={days:{[t]:day}};
   q=q.then(async()=>{try{await ref.update(body)}catch(e){
     if(e&&e.code==="invalid_argument"){try{const sn=await ref.get();
       if(sn.exists){const b=JSON.parse(JSON.stringify(sn.data()||{}));if(!b.days||typeof b.days!=="object")b.days={};b.days[t]=day;await ref.set(b)}
@@ -796,7 +812,9 @@ const E=(s,rate,gap)=>({text:s.tts||s.en,lang:"en",rate:rate||1,gap:gap||0});
 const repMs=s=>Math.min(9000,Math.max(3500,s.en.split(/\s+/).length*650+1800));
 function showD(step,s,now,hide){$("dv-step").textContent=step||"";$("dv-en").textContent=s?(hide?"？":s.en):"";$("dv-ja").textContent=s?s.ja:"";$("dv-now").textContent=now||""}
 function relWL(){try{wl&&wl.release().catch(()=>{})}catch(e){}wl=null}
-function stamp(id){const t=today(),d=S.days[t],ids=d&&d.m==="f"?[...d.ids]:[];if(ids.includes(id))return false;ids.push(id);setDay(t,{m:"f",ids});return true}
+function stamp(id){const t=today(),d=dayCopy(t);if(d.m!=="f")d.ids=[];if(d.ids.includes(id))return false;d.ids.push(id);d.m="f";setDay(t,d);return true}
+function weekStamp(){const t=today(),d=dayCopy(t);if(d.m==="f"&&d.wk)return false;if(d.m!=="f")d.ids=[];d.m="f";d.wk=1;setDay(t,d);return true}
+function chunks(s){const w=(s.tts||s.en).split(/\s+/).filter(Boolean);if(w.length<=3)return[];const o=[];for(let n=2;n<w.length&&o.length<4;n+=2)o.push(w.slice(-n).join(" "));return o}
 function stopDrive(){
   const tok=drv;drv=null;if(tok){tok.stop=true;tok.cancel&&tok.cancel()}
   try{tts&&tts.stop().catch(()=>{})}catch(e){}try{canSS()&&speechSynthesis.cancel()}catch(e){}
@@ -817,22 +835,30 @@ async function driveRun(){
       const st=isNew?"今日の1文":"今日の1文（もう一度）",r=repMs(first);
       if(tok.stop)return;showD(st,first,"よく聞いてね");
       await say([J((isNew?"今日の1文です。":"今日の1文を、もう一度。")+"場面は、"+first.scene+"。"),E(first,1,700),J("意味は、"+first.ja,700),J("ゆっくり、もう一度。",700),E(first,0.75,500),first.tip?J("発音のポイント。"+first.tip,800):null,first.why?J("なぜこの言い方か。"+first.why,800):null],tok);
+      const ch=chunks(first);
+      if(ch.length){
+        if(tok.stop)return;now("発音練習");
+        await say([J("発音練習です。うしろから少しずつ、まねしてください。")],tok);
+        for(const c of ch){if(tok.stop)return;now(c);await say([{text:c,lang:"en",rate:0.75}],tok);if(tok.stop)return;await W(repMs({en:c}))}
+      }
       if(tok.stop)return;now("まねして言ってみましょう");
-      await say([J("では、まねして言ってみましょう。"),E(first,0.75,500)],tok);
+      await say([J("では、文ぜんぶを、まねして言ってみましょう。"),E(first,0.75,500)],tok);
       if(tok.stop)return;now("どうぞ、声に出して");await W(r);
       if(tok.stop)return;now("もう一回");
       await say([J("もう一回。"),E(first,1,400)],tok);
       if(tok.stop)return;now("どうぞ、声に出して");await W(r);
       if(tok.stop)return;
       let msg="いいですね。";
-      if(isNew&&stamp(first.id)){const{f}=counts();msg+="今日の1文、桜のスタンプをつけておきました。"+(f%3===0?"桜が3つたまりました。今日は、甘いもののごほうびです！":"");render();now("🌸 スタンプをつけました")}
+      const f0=counts().f;if(isNew&&stamp(first.id)){const{f}=counts();msg+="今日の1文、桜のスタンプをつけておきました。"+(f>f0&&f%3===0?"桜が3つたまりました。今日は、甘いもののごほうびです！":"");render();now("🌸 スタンプをつけました")}
       await say([J(msg),first.memo?J("場面のメモ。"+first.memo,700):null],tok);
     }
-    const dm=doneMap(),pool=all().filter(s=>dm[s.id]&&(!first||s.id!==first.id));
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-    const rv=pool.slice(0,N);
+    const dm=doneMap(),wkd=isWeekend();let rv;
+    if(wkd)rv=weekList().filter(id=>!first||id!==first.id).map(byId).filter(Boolean);
+    else{const pool=all().filter(s=>dm[s.id]&&(!first||s.id!==first.id));
+      for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+      rv=pool.slice(0,N)}
     if(rv.length){
-      if(tok.stop)return;await say([J("続けて、復習です。日本語を聞いたら、英語で言ってみてください。")],tok);
+      if(tok.stop)return;await say([J(wkd?"続けて、週末スペシャル。今週の文を、ふりかえります。日本語を聞いたら、英語で言ってみてください。":"続けて、復習です。日本語を聞いたら、英語で言ってみてください。")],tok);
       for(let i=0;i<rv.length;i++){
         const s=rv[i],r=repMs(s),st="復習 "+(i+1)+"／"+rv.length;
         if(tok.stop)return;showD(st,s,"英語で言えるかな？",true);
@@ -843,6 +869,8 @@ async function driveRun(){
         if(tok.stop)return;now("まねして言ってみましょう");await W(r);
         if(tok.stop)return;await say([E(s,1)],tok);await W(1200);
       }
+      if(wkd&&!tok.stop){const f0=counts().f;if(weekStamp()){const{f}=counts();render();now("💐 今週のふりかえり、完了");
+        await say([J("今週のふりかえり、完了です。今週の桜が、花束になりました。"+(f>f0&&f%3===0?"桜が3つたまったので、甘いもののごほうびです！":""))],tok)}}
     }
     const left=N-rv.length;
     const up=left>0?listFor(cat).filter(s=>!dm[s.id]&&(!first||s.id!==first.id)).slice(0,Math.min(left,3)):[];
@@ -855,7 +883,7 @@ async function driveRun(){
       }
     }
     if(tok.stop)return;showD("おつかれさまでした",null,"気をつけて運転してくださいね");
-    await say([J("今日の練習は、ここまでです。おつかれさまでした。安全運転で、いってらっしゃい。")],tok);
+    await say([J("今日の練習は、ここまでです。おつかれさまでした。車を止めたら、発音チェックでも確かめてみてくださいね。安全運転で、いってらっしゃい。")],tok);
   }finally{
     if(drv===tok){drv=null;relWL();if(tok.stop)now("止まりました");$("dv-stop").textContent="とじる"}
   }
@@ -880,7 +908,32 @@ function renderTop(v){
   for(const k in VIEWS)$("v-"+k).hidden=k!==v;
 }
 
+function ckBind(id){if(ckFor!==id){ckFor=id;ckLast=null;$("ck-in").value="";$("ck-res").innerHTML="";if(dict&&dict.active())dict.stop().catch(()=>{})}}
+function renderWeekCard(){
+  const c=$("wkcard");if(!isWeekend()||mode==="week"){c.hidden=true;return}
+  const d=S.days[today()],n=weekList().length,sec=$("v-today");c.hidden=false;
+  if(d&&d.m==="f"&&d.ids.length){if(sec.firstElementChild!==c)sec.prepend(c)}else if(sec.lastElementChild!==c)sec.append(c);
+  c.innerHTML=d&&d.m==="f"&&d.wk?`<h2>💐 今週のふりかえり、できました</h2><p style="margin:0">今週の🌸が、花束になりました。何度やってもOKです。</p><button class="btn sec wide" id="wk-start">もう一度ふりかえる</button>`
+    :n?`<h2>💐 週末スペシャル：今週のふりかえり</h2><p style="margin:0">今週言った${n}文を、まとめてふりかえります。日本語を見て英語で言えるかためして、発音チェックもできます。いつもより少し長めです。</p><button class="btn big" id="wk-start">ふりかえりを始める</button>`
+    :`<h2>💐 週末スペシャル</h2><p style="margin:0">週末は、今週言った文をまとめてふりかえれます。今日の1文から、どうぞ。</p>`;
+}
+function renderWeek(){
+  if(!wkList.length||wkIdx>=wkList.length){mode=null;renderToday();return}
+  const s=byId(wkList[wkIdx]);if(!s){wkList.splice(wkIdx,1);renderWeek();return}
+  const last=wkIdx===wkList.length-1;
+  $("cats").hidden=true;
+  $("lead").textContent="今週のふりかえり";
+  $("sub").textContent=(wkIdx+1)+"／"+wkList.length+"文目。日本語を見て、英語で言ってみよう。";
+  curId=s.id;curSt="done";$("ckcard").hidden=false;ckBind(s.id);
+  $("card").innerHTML=`<div class="meta"><span class="tag b">今週のふりかえり ${wkIdx+1}／${wkList.length}</span><span class="tag">${esc(CN[s.cat])}｜${esc(s.scene)}</span></div>
+<p class="bigja">${esc(s.ja)}</p>
+${wkShow?`<p class="en" lang="en">${esc(s.en)}</p>${playBtns(s.id)}${parts(s)}`:`<p class="note">英語で言えるかな？声に出してみてから、答えを見てね。下の発音チェックで、先にためしてもOK。</p><button class="btn sec wide" id="wk-show">答えを見る</button>`}`;
+  $("acts").innerHTML=`<button class="btn big" id="wk-next">${last?"💐 ふりかえり完了！":"次の文へ →"}</button><button class="lnk" id="wk-quit">今日はここまでにする</button>`;
+}
 function renderToday(){
+  renderWeekCard();
+  $("cats").hidden=false;
+  if(mode==="week"){renderWeek();return}
   $("cats").innerHTML=CATS.map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join("");
   const t=today(),d=S.days[t],ids=(d&&d.m==="f"&&d.ids)||[];
   let s=null,st="new";
@@ -889,10 +942,9 @@ function renderToday(){
   else s=nextSentence(cat);
   const resting=d&&d.m==="r";
   $("lead").textContent=st==="done"?"今日の1文、できました":st==="bonus"?"おまけの1文":resting?"今日はおやすみの日":"今日の1文";
-  $("sub").textContent=st==="new"?(resting?"ゆっくり休んでね。気が向いたら、声に出してもOK。":"聞いて、まねして、声に出したら🌸を押すだけ。"):st==="done"?(ids.length>1?"おまけまで、"+ids.length+"文も言えました。":"今日はもう十分。また明日。"):"やらなくても大丈夫。気が向いたらどうぞ。";
+  $("sub").textContent=st==="new"?(resting?"ゆっくり休んでね。気が向いたら、声に出してもOK。":isWeekend()?"週末は、今日の1文のあとに「今週のふりかえり」もあります。":"聞いて、まねして、声に出したら🌸を押すだけ。"):st==="done"?(ids.length>1?"おまけまで、"+ids.length+"文も言えました。":"今日はもう十分。また明日。"):"やらなくても大丈夫。気が向いたらどうぞ。";
   if(!s){curId=null;$("ckcard").hidden=true;$("card").innerHTML="<p>このカテゴリには、まだ文がありません。「じぶんの文」から足せます。</p>";return}
-  curId=s.id;curSt=st;$("ckcard").hidden=false;
-  if(ckFor!==s.id){ckFor=s.id;ckLast=null;$("ck-in").value="";$("ck-res").innerHTML="";if(dict&&dict.active())dict.stop().catch(()=>{})}
+  curId=s.id;curSt=st;$("ckcard").hidden=false;ckBind(s.id);
   let act="";
   if(st==="new")act=`<button class="btn big" id="did">🌸 声に出した！</button>${resting?"":`<button class="lnk" id="rest">今日はおやすみにする 🌙</button>`}`;
   else if(st==="done")act=`<p class="msg">${ids.length>1?"🌸 今日の1文 ＋ おまけ "+(ids.length-1)+"文。すばらしい1日です。":"🌸 今日の1文、スタンプを押しました。"}</p><button class="btn sec wide" id="more">おまけで、もう1文（やらなくても大丈夫）</button>`;
@@ -914,15 +966,15 @@ function renderStamps(){
   if(!calM)calM=[now.getFullYear(),now.getMonth()];
   const[y,m]=calM;
   $("cal-t").textContent=y+"年"+(m+1)+"月";
-  const first=Object.keys(S.days).filter(k=>S.days[k].m==="f"||S.days[k].m==="r").sort()[0];
+  const first=Object.keys(S.days).filter(k=>isFlower(S.days[k])||S.days[k].m==="r").sort()[0];
   const lead=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   let h=[...WD].map(w=>`<span class="wd">${w}</span>`).join("");
   for(let i=0;i<lead;i++)h+=`<span class="day empty"></span>`;
   for(let i=1;i<=n;i++){
     const k=key(new Date(y,m,i)),d=S.days[k];
-    const st=d&&d.m==="f"&&d.ids.length?"🌸":d&&d.m==="r"?"🌙":first&&k>=first&&k<t?"🌙":"";
+    const st=isFlower(d)?(d.wk?"💐":"🌸"):d&&d.m==="r"?"🌙":first&&k>=first&&k<t?"🌙":"";
     const p=d&&d.m==="f"&&d.ids.length>1?`<span class="p">+${d.ids.length-1}</span>`:"";
-    const lbl=jshort(k)+(st==="🌸"?" 声に出した日":st==="🌙"?" おやすみの日":"");
+    const lbl=jshort(k)+(st==="🌸"?" 声に出した日":st==="💐"?" 今週のふりかえりをした日":st==="🌙"?" おやすみの日":"");
     h+=`<button class="day${k===t?" today":""}${k===selDay?" sel":""}" data-day="${k}" aria-label="${lbl}"><span class="n">${i}</span><span class="s">${st}</span>${p}</button>`;
   }
   $("cal").innerHTML=h;
@@ -933,8 +985,8 @@ function renderStamps(){
 function renderDayInfo(){
   const box=$("dayinfo");if(!selDay){box.innerHTML="";return}
   const d=S.days[selDay],t=today();
-  if(d&&d.m==="f"&&d.ids.length){
-    box.innerHTML=`<h3 style="margin:0 0 8px">${esc(jdate(selDay))}　🌸</h3><ul class="list">`+d.ids.map((id,i)=>{const s=byId(id);if(!s)return"";
+  if(isFlower(d)){
+    box.innerHTML=`<h3 style="margin:0 0 8px">${esc(jdate(selDay))}　${d.wk?"💐 今週のふりかえり":"🌸"}</h3><ul class="list">`+d.ids.map((id,i)=>{const s=byId(id);if(!s)return"";
       return `<li class="row"><button class="rp" data-play="${esc(id)}"><span class="e" lang="en">${esc(s.en)}</span><span class="j">${i?"おまけ｜":""}${esc(s.ja)}</span></button></li>`}).join("")+"</ul>";
   }else if(selDay<t||(d&&d.m==="r")){box.innerHTML=`<p class="msg" style="margin:0">${esc(jdate(selDay))}　🌙 おやすみの日。休むのも、続けるための大事な時間です。</p>`}
   else box.innerHTML="";
@@ -988,18 +1040,18 @@ function render(){
 /* ---------- 操作 ---------- */
 function pop(e,t,m,cake,undo){$("ov-e").textContent=e;$("ov-t").textContent=t;$("ov-m").textContent=m;$("ov-cake").hidden=!cake;$("ov-undo").hidden=!undo;$("ov").hidden=false;$("ov-close").focus()}
 function did(){
-  if(!curId)return;const t=today(),d=S.days[t],ids=d&&d.m==="f"?[...d.ids]:[];
-  if(ids.includes(curId))return;
-  lastAct={t,id:curId,prev:d?{m:d.m,ids:[...d.ids]}:{m:"",ids:[]}};
-  ids.push(curId);setDay(t,{m:"f",ids});mode=null;
+  if(!curId)return;const t=today(),f0=counts().f;
+  lastAct={t,id:curId,prev:dayCopy(t)};
+  if(!stamp(curId)){lastAct=null;return}
+  mode=null;const ids=S.days[t].ids;
   const{f}=counts();
-  if(ids.length===1)pop("🌸","スタンプ、ひとつ。",pick(MAIN_MSG)+"　🌸 合計 "+f+" 日",f%3===0,true);
+  if(ids.length===1)pop("🌸","スタンプ、ひとつ。",pick(MAIN_MSG)+"　🌸 合計 "+f+" 日",f>f0&&f%3===0,true);
   else pop("🌸","おまけ、できました！",pick(BONUS_MSG),false,true);
   render();
 }
 function rest(){
-  const t=today(),d=S.days[t];if(d&&d.m==="f")return;
-  lastAct={t,prev:d?{m:d.m,ids:[...d.ids]}:{m:"",ids:[]}};
+  const t=today(),d=S.days[t];if(isFlower(d))return;
+  lastAct={t,prev:dayCopy(t)};
   setDay(t,{m:"r",ids:[]});
   pop("🌙","今日はおやすみ","休むのも、続けるための大事な練習です。また気が向いたときに。",false,true);
   render();
@@ -1069,9 +1121,15 @@ document.addEventListener("click",e=>{
   switch(el.id){
     case"did":did();break;
     case"ck-mic":startMic();break;
+    case"wk-start":wkList=weekList();if(!wkList.length){flash("ふりかえる文が、まだありません。");break}mode="week";wkIdx=0;wkShow=false;render();scrollTo(0,0);break;
+    case"wk-show":wkShow=true;renderToday();break;
+    case"wk-quit":mode=null;render();scrollTo(0,0);break;
+    case"wk-next":if(wkIdx<wkList.length-1){wkIdx++;wkShow=false;renderToday();scrollTo(0,0)}
+      else{const f0=counts().f;const n=wkList.length;weekStamp();mode=null;const{f}=counts();
+        pop("💐","今週のふりかえり、完了！","今週の"+n+"文が、花束になりました。週末によくがんばりました。",f>f0&&f%3===0,false);render();scrollTo(0,0)}break;
     case"ck-go":runCheck(false);break;
     case"ck-ai":advise(el);break;
-    case"drive-open":$("drive").hidden=false;$("dv-setup").hidden=false;$("dv-play").hidden=true;$("dv-start").focus();break;
+    case"drive-open":$("dv-wk").hidden=!isWeekend();$("drive").hidden=false;$("dv-setup").hidden=false;$("dv-play").hidden=true;$("dv-start").focus();break;
     case"dv-close":$("drive").hidden=true;break;
     case"dv-start":driveRun();break;
     case"dv-stop":stopDrive();break;
